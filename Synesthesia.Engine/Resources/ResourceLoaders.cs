@@ -11,7 +11,9 @@ using Synesthesia.Engine.Graphics;
 using Synesthesia.Engine.Graphics.Textures;
 using Synesthesia.Engine.Graphics.Three;
 using Synesthesia.Parsers.Model;
+using Synesthesia.Utils.Extensions;
 using Shader = Synesthesia.Engine.Graphics.Shader;
+using StreamExtensions = Synesthesia.Common.Utils.StreamExtensions;
 using StringUtil = Synesthesia.Engine.Util.StringUtil;
 using Texture = Synesthesia.Engine.Graphics.Textures.Texture;
 
@@ -35,7 +37,7 @@ public static class ResourceLoaders
 
     public static Shader LoadShader(Stream stream, string name)
     {
-        var array = stream.ToByteArray();
+        var array = StreamExtensions.ToByteArray(stream);
         var text = Encoding.UTF8.GetString(array);
         var lines = text.Split("\n");
 
@@ -90,7 +92,7 @@ public static class ResourceLoaders
     public static Font LoadFont(Stream stream, string name)
     {
         var library = new FreeTypeLibrary();
-        var data = stream.ToByteArray();
+        var data = StreamExtensions.ToByteArray(stream);
         unsafe
         {
             fixed (byte* dataPtr = data)
