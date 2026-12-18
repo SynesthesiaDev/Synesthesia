@@ -484,7 +484,7 @@ public abstract class Drawable2D : Drawable
             Easing = easing,
             OnUpdate = onUpdate,
             OnComplete = onComplete,
-            Delay = delay
+            Delay = delay,
         };
         Animator.Value.AddAnimation(field, animation);
         return animation;

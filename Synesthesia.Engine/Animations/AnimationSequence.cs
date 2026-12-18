@@ -134,7 +134,7 @@ public sealed class AnimationSequence : IAnimation
             return new AnimationSequence(animations)
             {
                 Loop = isLooping,
-                OnComplete = then
+                OnComplete = then,
             };
         }
     }

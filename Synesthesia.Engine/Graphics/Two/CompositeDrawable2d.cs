@@ -116,7 +116,7 @@ public class CompositeDrawable2D : Drawable2D
             InternalChildren.Add(child);
             child.Parent = this;
             child.Load();
-            Invalidate(Invalidation.Layout | Invalidation.Size);
+            Invalidate(Invalidation.All);
         }
     }
 
@@ -126,8 +126,23 @@ public class CompositeDrawable2D : Drawable2D
         {
             InternalChildren.Remove(child);
             child.Dispose();
-            Invalidate(Invalidation.Layout | Invalidation.Size);
         }
+
+        Invalidate(Invalidation.All);
+    }
+
+    public void RemoveAllChildren()
+    {
+        lock (ChildrenLock)
+        {
+            foreach (var child in Children.ToList())
+            {
+                InternalChildren.Remove(child);
+                child.Dispose();
+            }
+        }
+
+        Invalidate(Invalidation.All);
     }
 
     #endregion
@@ -290,6 +305,7 @@ public class CompositeDrawable2D : Drawable2D
                     maxX = Math.Max(maxX, child.Position.X + scaledSize.X);
                     anyX = true;
                 }
+
                 if (useY)
                 {
                     minY = Math.Min(minY, child.Position.Y);
@@ -415,7 +431,7 @@ public class CompositeDrawable2D : Drawable2D
             var child = InternalChildren[i];
             if (!child.CanHandleInput) continue;
 
-            if (down && child is { IsMouseDown: false} && child.Contains(InputHandler.MousePosition) && child.OnMouseDown(e))
+            if (down && child is { IsMouseDown: false } && child.Contains(InputHandler.MousePosition) && child.OnMouseDown(e))
             {
                 child.IsMouseDown = true;
             }

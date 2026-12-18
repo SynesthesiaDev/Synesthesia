@@ -24,5 +24,5 @@ public enum Anchor
 
     BottomLeft = Bottom | Left,
     BottomCentre = Bottom | CentreHorizontal,
-    BottomRight = Bottom | Right
+    BottomRight = Bottom | Right,
 }

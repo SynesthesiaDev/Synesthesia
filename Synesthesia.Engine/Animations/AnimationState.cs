@@ -8,5 +8,5 @@ public enum AnimationState
     Ready,
     Playing,
     Paused,
-    Finished
+    Finished,
 }

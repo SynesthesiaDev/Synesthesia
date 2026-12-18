@@ -6,5 +6,5 @@ namespace Synesthesia.Engine.Graphics;
 public enum ShaderKind
 {
     Two,
-    Three
+    Three,
 }

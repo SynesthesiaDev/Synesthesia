@@ -41,7 +41,7 @@ public class FontAtlas : IDisposable
             Glyphs = glyphs,
             LineHeight = lineHeight,
             Ascent = ascent,
-            Descent = descent
+            Descent = descent,
         });
 
     public FontAtlas() => EngineStatistics.Increment(EngineStatistics.Type.FontAtlases);
@@ -108,7 +108,7 @@ public class FontAtlas : IDisposable
                 LineHeight = lineHeight,
                 Glyphs = glyphInfoMap,
                 Ascent = ascent,
-                Descent = descent
+                Descent = descent,
             };
         }
     }

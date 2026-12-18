@@ -54,18 +54,18 @@ public class FrameCounter : EngineDebugElement
                             new PerformanceMonitorElement(game.RenderThread),
                             new PerformanceMonitorElement(game.UpdateThread),
                             new PerformanceMonitorElement(game.InputThread),
-                            new PerformanceMonitorElement(game.AudioThread)
+                            new PerformanceMonitorElement(game.AudioThread),
                         ],
-                        Direction = Direction.Vertical
-                    }
-                ]
-            }
+                        Direction = Direction.Vertical,
+                    },
+                ],
+            },
         ];
     }
 
     protected internal override void OnUpdate(FrameInfo frameInfo)
     {
-        if(!Visible) return;
+        if (!Visible) return;
         base.OnUpdate(frameInfo);
     }
 
@@ -92,7 +92,6 @@ public class FrameCounter : EngineDebugElement
         private Text2D maxFpsText = null!;
 
         private BindableListener<bool> activeRateListener = null!;
-        private ThrottledUpdater throttledUpdater = new(100);
 
         protected override void OnLoading()
         {
@@ -110,7 +109,7 @@ public class FrameCounter : EngineDebugElement
                             Text = $"{thread.Type}:",
                             Anchor = Anchor.CentreLeft,
                             Origin = Anchor.CentreLeft,
-                            Color = EngineBranding.TEXT1
+                            Color = EngineBranding.TEXT1,
                         },
                         new Container2D
                         {
@@ -124,26 +123,26 @@ public class FrameCounter : EngineDebugElement
                                     Text = string.Empty,
                                     Anchor = Anchor.Centre,
                                     Origin = Anchor.CentreRight,
-                                    Color = EngineBranding.TEXT2
+                                    Color = EngineBranding.TEXT2,
                                 },
                                 maxFpsText = new Text2D
                                 {
-                                    Text = $" / {maxFps}",
+                                    Text = $"/{maxFps}",
                                     Anchor = Anchor.Centre,
                                     Origin = Anchor.CentreLeft,
-                                    Color = EngineBranding.TEXT2
+                                    Color = EngineBranding.TEXT2,
                                 },
-                            ]
+                            ],
                         },
                         frameTimeText = new Text2D
                         {
-                            Text = "(± 0.000 ms)",
+                            Text = "(± 0.000ms)",
                             Anchor = Anchor.CentreRight,
                             Origin = Anchor.CentreRight,
-                            Color = EngineBranding.TEXT1
+                            Color = EngineBranding.TEXT1,
                         },
-                    ]
-                }
+                    ],
+                },
             ];
         }
 
@@ -159,23 +158,20 @@ public class FrameCounter : EngineDebugElement
 
         protected internal override void OnUpdate(FrameInfo frameInfo)
         {
-            // if (throttledUpdater.TryUpdate(frameInfo.Delta))
-            // {
-                var currentFps = thread.Fps;
-                var currentFrameTime = thread.FrameTimeDeviance;
+            var currentFps = thread.Fps;
+            var currentFrameTime = thread.FrameTimeDeviance;
 
-                if (!Precision.IsSame(currentFps, lastFps))
-                {
-                    lastFps = currentFps;
-                    fpsText.Text = $"{currentFps:0}";
-                }
+            if (!Precision.IsSame(currentFps, lastFps))
+            {
+                lastFps = currentFps;
+                fpsText.Text = $"{currentFps:0}";
+            }
 
-                if (!Precision.IsSame(currentFrameTime, lastFrameTime, 0.009))
-                {
-                    lastFrameTime = currentFrameTime;
-                    frameTimeText.Text = $"(± {currentFrameTime:0.000}ms)";
-                }
-            // }
+            if (!Precision.IsSame(currentFrameTime, lastFrameTime, 0.009))
+            {
+                lastFrameTime = currentFrameTime;
+                frameTimeText.Text = $"(± {currentFrameTime:0.000}ms)";
+            }
 
             base.OnUpdate(frameInfo);
         }

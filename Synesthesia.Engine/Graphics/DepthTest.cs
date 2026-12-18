@@ -9,5 +9,5 @@ public enum DepthTest
     Transparent,
     NoDepthTest,
     DepthReadonly,
-    Custom
+    Custom,
 }

@@ -26,7 +26,7 @@ public class RenderQueue
                 batch = new RenderBatch
                 {
                     Material = command.Material,
-                    Mesh = command.Mesh
+                    Mesh = command.Mesh,
                 };
                 batchCache[key] = batch;
             }

@@ -45,6 +45,6 @@ public static class PhysicsStatistics
         SleepingBodies,
         StaticBodies,
         BroadphasePairs,
-        ActiveConstraints
+        ActiveConstraints,
     }
 }

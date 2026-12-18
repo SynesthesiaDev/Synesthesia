@@ -46,7 +46,7 @@ public static class Transforms
             TopLeft = COLOR.Apply(start.TopLeft, end.TopLeft, progress),
             TopRight = COLOR.Apply(start.TopRight, end.TopRight, progress),
             BottomLeft = COLOR.Apply(start.BottomLeft, end.BottomLeft, progress),
-            BottomRight = COLOR.Apply(start.BottomRight, end.BottomRight, progress)
+            BottomRight = COLOR.Apply(start.BottomRight, end.BottomRight, progress),
         };
 
         if (complexColor.TopLeft == complexColor.BottomLeft && complexColor.TopRight == complexColor.BottomRight)

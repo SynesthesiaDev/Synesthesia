@@ -7,5 +7,5 @@ public enum FontWeight
 {
     Bold,
     Normal,
-    Thin
+    Thin,
 }

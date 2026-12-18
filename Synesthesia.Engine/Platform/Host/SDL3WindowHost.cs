@@ -227,7 +227,7 @@ public class SDL3WindowHost : IWindowHost
             Surface = new OpenGLSurface
             {
                 WindowHandle = windowHandle.Value,
-                ContextHandle = glContext.Value
+                ContextHandle = glContext.Value,
             };
 
             Surface.ClaimOwnership();

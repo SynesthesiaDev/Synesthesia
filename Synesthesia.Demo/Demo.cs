@@ -1,97 +1,144 @@
 ﻿using System.Numerics;
 using Synesthesia.Engine;
-using Synesthesia.Engine.Components.Three;
-using Synesthesia.Engine.Graphics.Materials;
-using Synesthesia.Engine.Graphics.Three;
-using Synesthesia.Engine.Input;
-using Synesthesia.Engine.Input.Events;
-using Synesthesia.Engine.Physics.Three;
-using Synesthesia.Utils.Randomness;
+using Synesthesia.Engine.Components.Two.Debug;
+using Synesthesia.Engine.Components.Two.Default;
+using Synesthesia.Engine.Dependency;
+using Synesthesia.Engine.Graphics.Layout;
+using Synesthesia.Engine.Graphics.Two;
+using Synesthesia.Engine.Graphics.Two.Container;
+using Synesthesia.Engine.Util;
+using Synesthesia.Utils.Tasks;
 
 namespace Synesthesia.Demo;
 
 internal static class Demo
 {
+    private static DemoContainer demoContainer = null!;
+
     [STAThread]
-    private static void Main(string[] args)
+    private static void Main(string[] _)
     {
         var game = new GameBuilder().Build();
 
+        EngineDebugOverlay.OverlayAnchor = Anchor.TopRight;
+
         game.OnInitialized.Subscribe(_ =>
         {
-            game.DrawableScene3D.Children =
+            game.DrawableScene2D.Children =
             [
-                new GameDemo(game)
+                demoContainer = new DemoContainer
+                {
+                    RelativeSizeAxes = Axes.Both
+                }
             ];
+
+            Game.ON_HOT_RELOAD.Subscribe(_ =>
+            {
+                game.UpdateThread.Schedule(() =>
+                {
+                    game.DrawableScene2D.RemoveChild(demoContainer);
+                    game.DrawableScene2D.AddChild(demoContainer = new DemoContainer { RelativeSizeAxes = Axes.Both });
+                });
+            });
         });
 
         game.Run();
     }
 
-    private class GameDemo(Game game) : CompositeDrawable3D
+    private class DemoContainer : CompositeDrawable2D
     {
-        private PhysicsContainer3D? physicsContainer;
-        private DefaultMaterial orange = null!;
+        private List<Type> demos = [];
+        private FillFlowContainer2D demosContainer = null!;
+        private static readonly Vector2 button_size = new Vector2(250, 32);
+
+        private static Type? lastDemoType;
+
+        private Container2D demoSceneContainer = null!;
 
         protected override void OnLoading()
         {
-            var prototype = PrototypeMaterial.From(game.TextureResourceStore.Get("Synesthesia.Resources.Textures.Prototype.gray.png"));
-            orange = DefaultMaterial.From(game.TextureResourceStore.Get("Synesthesia.Resources.Textures.Prototype.orange.png"));
+            Task.Run(() =>
+            {
+                demos = Reflection.FindClassesWithAttribute<DemoSceneDrawable2D, DemoSceneConstructor>();
+            }).Then(loadComponents);
 
-            base.OnLoading();
             Children =
             [
-                new Skybox3D(),
-                // new EditorController
-                // {
-                //     Position = new Vector3(2, 1, 2)
-                // },
-                new MicrowavablePaimonDrawable
+                new FillFlowContainer2D
                 {
-                    Position = new Vector3(2, 2, 0),
-                    Scale = new Vector3(0.3f)
-                },
-
-                physicsContainer = new PhysicsContainer3D
-                {
+                    RelativeSizeAxes = Axes.Both,
+                    Direction = Direction.Horizontal,
                     Children =
                     [
-                        new PhysicsBody3D
+                        new Container2D
                         {
-                            Type = PhysicsType.Static,
-                            Size = new Vector3(100, 1, 100),
-                            Position = new Vector3(0, -0.5f, 0),
-                            Children = [new Cube3D { Material = prototype }]
+                            RelativeSizeAxes = Axes.Y,
+                            Size = new Vector2(260, 0),
+                            Children =
+                            [
+                                new Box2D
+                                {
+                                    RelativeSizeAxes = Axes.Both,
+                                    Color = EngineBranding.NEW_BACKGROUND
+                                },
+
+                                demosContainer = new FillFlowContainer2D
+                                {
+                                    Anchor = Anchor.TopCentre,
+                                    Origin = Anchor.TopCentre,
+                                    AutoSizeAxes = Axes.Both,
+                                    Spacing = 10f,
+                                    Y = 10
+                                },
+                            ]
                         },
-                        new FpsController
+
+                        demoSceneContainer = new Container2D
                         {
-                            Position = new Vector3(0, 10f, 0),
+                            FillRemainingAxes = Axes.Both,
+                            Masking = true,
                         }
                     ]
-                }
+                },
             ];
         }
 
-        protected override bool OnKeyDown(KeyboardInputEvent e)
+        private void setDemo(DemoSceneDrawable2D? demo, Type demoType)
         {
-            if (e.Key == Key.B)
+            if (demo == null) return;
+
+            demoSceneContainer.RemoveAllChildren();
+            lastDemoType = demoType;
+            demoSceneContainer.AddChild(demo);
+        }
+
+        private void loadComponents()
+        {
+            foreach (var demo in demos)
             {
-                var child = new PhysicsBody3D
+                var button = new DefaultButton
                 {
-                    Type = PhysicsType.Dynamic,
-                    Mass = 1f,
-                    Size = new Vector3(1, 1, 1),
-                    Position = new Vector3(0, 20, 0),
-                    Rotation = new Vector3(Rng.RandomFloat(-90, 90), Rng.RandomFloat(-90, 90), Rng.RandomFloat(-90, 90)),
-                    Children = [new Cube3D { Material = orange }]
+                    Text = demo.Name,
+                    Size = button_size,
+                    Style = DefaultComponentColors.SECONDARY,
+                    FontSize = 16,
+                    OnClick = () =>
+                    {
+                        var instance = (DemoSceneDrawable2D)Activator.CreateInstance(demo)!;
+                        instance.RelativeSizeAxes = Axes.Both;
+                        setDemo(instance, demo);
+                    }
                 };
 
-                physicsContainer?.AddChild(child);
-
-                return true;
+                demosContainer.AddChild(button);
             }
 
-            return base.OnKeyDown(e);
+            if (lastDemoType != null)
+            {
+                var instance = (DemoSceneDrawable2D)Activator.CreateInstance(lastDemoType)!;
+                instance.RelativeSizeAxes = Axes.Both;
+                setDemo(instance, lastDemoType);
+            }
         }
     }
 }

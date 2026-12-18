@@ -7,5 +7,5 @@ public enum PhysicsType
 {
     Static,
     Kinematic,
-    Dynamic
+    Dynamic,
 }

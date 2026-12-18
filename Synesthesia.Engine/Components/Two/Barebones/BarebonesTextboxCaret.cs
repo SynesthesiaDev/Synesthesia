@@ -27,7 +27,7 @@ public class BarebonesTextboxCaret : TextboxCaret
                 RelativeSizeAxes = Axes.Both,
                 Children =
                 [
-                    caretBox = new Box2D { RelativeSizeAxes = Axes.Both }
+                    caretBox = new Box2D { RelativeSizeAxes = Axes.Both },
                 ],
             },
         ];

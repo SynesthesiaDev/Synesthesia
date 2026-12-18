@@ -21,7 +21,7 @@ public abstract class EngineDebugElement : CompositeDrawable2D
                 {
                     Text = name,
                     Weight = FontWeight.Bold,
-                    Color = EngineBranding.TEXT2
+                    Color = EngineBranding.TEXT2,
                 },
             ];
         }

@@ -8,5 +8,5 @@ public enum ThreadType
     Draw,
     Update,
     Input,
-    Audio
+    Audio,
 }

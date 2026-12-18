@@ -11,5 +11,5 @@ public enum ClearFlags
     DepthBuffer = 2,
     StencilBuffer = 4,
     CoverageBuffer = 8,
-    All = ColorBuffer | DepthBuffer | StencilBuffer | CoverageBuffer
+    All = ColorBuffer | DepthBuffer | StencilBuffer | CoverageBuffer,
 }

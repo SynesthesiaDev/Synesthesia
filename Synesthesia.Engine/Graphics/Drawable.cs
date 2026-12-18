@@ -53,7 +53,7 @@ public abstract class Drawable : IDisposable
         NotLoaded,
         Loading,
         Ready,
-        Loaded
+        Loaded,
     }
 
     internal void Load()
@@ -155,6 +155,7 @@ public abstract class Drawable : IDisposable
         Pooled.DRAWABLE_LOAD_DISPATCHER_POOL.Return(OnLoadComplete);
         Pooled.DRAW_MATRIX_POOL.Return(DrawMatrix);
         IsDisposed = true;
+        if(Animator.IsValueCreated) Animator.Value.Dispose();
         if (Scheduler.IsValueCreated) Scheduler.Value.Dispose();
 
 #if DEBUG

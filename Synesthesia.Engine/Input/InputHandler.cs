@@ -148,6 +148,11 @@ public sealed class InputHandler(Game game) : IFrameProcessor, IDisposable
         platform_action_bindings.Add(binding);
     }
 
+    public static void RemoveActionBinding(PlatformActionBinding binding)
+    {
+        platform_action_bindings.Remove(binding);
+    }
+
     private readonly List<IActionBinding> consumedTriggers = [];
 
     private static readonly Comparison<PlatformActionBinding> complexity_comparer =

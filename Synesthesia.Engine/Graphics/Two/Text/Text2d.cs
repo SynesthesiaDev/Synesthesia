@@ -140,7 +140,7 @@ public class Text2D : Drawable2D
             FontWeight.Bold => 0.32f,
             FontWeight.Normal => 0.26f,
             FontWeight.Thin => 0.19f,
-            _ => 0.23f
+            _ => 0.23f,
         };
     }
 }

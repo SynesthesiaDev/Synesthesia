@@ -1,6 +1,7 @@
 using Synesthesia.Engine.Timing;
 using Synesthesia.Engine.Util.Statistics;
 using Synesthesia.Utils.Extensions;
+using System.Runtime.InteropServices;
 
 namespace Synesthesia.Engine.Animations;
 
@@ -152,7 +153,7 @@ public class Animator : IDisposable
 
         lock (animationLock)
         {
-            foreach (var holder in animations)
+            foreach (ref IAnimationHolder holder in CollectionsMarshal.AsSpan(animations))
             {
                 holder.Animation.Stop();
                 if (holder is ManagedAnimationHolder managed)

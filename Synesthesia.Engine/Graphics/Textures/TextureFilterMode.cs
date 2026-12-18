@@ -7,5 +7,5 @@ public enum TextureFilterMode
 {
     Linear,
     Nearest,
-    Trilinear
+    Trilinear,
 }

@@ -6,5 +6,5 @@ namespace Synesthesia.Engine.Graphics;
 public enum VertexMode
 {
     Shape,
-    Font
+    Font,
 }

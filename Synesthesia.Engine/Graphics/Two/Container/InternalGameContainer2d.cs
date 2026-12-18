@@ -14,11 +14,27 @@ public class InternalGameContainer2D : CompositeDrawable2D
 
     protected override void OnLoading()
     {
+        Game.ON_HOT_RELOAD.Subscribe(types =>
+        {
+            var frameCounterVisible = debugOverlay.FrameCounterVisible;
+            var statisticsPaneLVisible = debugOverlay.StatisticsPanelVisible;
+            debugOverlay.Dispose();
+
+            AddChild(debugOverlay = new EngineDebugOverlay
+            {
+                RelativeSizeAxes = Axes.Both,
+                FrameCounterVisible = frameCounterVisible,
+                StatisticsPanelVisible = statisticsPaneLVisible,
+            });
+
+            debugOverlay.PushPopup("Apply Hot Reload Changes", $"{types.Length} classes swapped");
+        });
+
         Children =
         [
             DrawableScene2D = new DrawableScene2D
             {
-                RelativeSizeAxes = Axes.Both
+                RelativeSizeAxes = Axes.Both,
             },
             debugOverlay = new EngineDebugOverlay
             {

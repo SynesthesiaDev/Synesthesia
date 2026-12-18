@@ -61,7 +61,7 @@ public class DebugPopup : CompositeDrawable2D
                                 Color = EngineBranding.TEXT1,
                                 Text = "Texting",
                             },
-                        ]
+                        ],
                     },
                 ],
             },

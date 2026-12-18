@@ -10,12 +10,14 @@ using Synesthesia.Engine.Graphics.Three;
 using Synesthesia.Engine.Graphics.Two.Container;
 using Synesthesia.Engine.Input;
 using Synesthesia.Engine.Logging;
+using Synesthesia.Engine.Platform;
 using Synesthesia.Engine.Platform.Host;
 using Synesthesia.Engine.Resources;
 using Synesthesia.Engine.Resources.Stores;
 using Synesthesia.Engine.Threading.Threads;
 using Synesthesia.Engine.Util.Future;
 using Synesthesia.Resources;
+using Synesthesia.Utils;
 
 namespace Synesthesia.Engine;
 
@@ -35,6 +37,7 @@ public class Game
 
     private bool initialized;
 
+    public static readonly EventDispatcher<Type[]> ON_HOT_RELOAD = new EventDispatcher<Type[]>();
     public readonly SingleOffEventDispatcher<Game> OnInitialized = new SingleOffEventDispatcher<Game>();
 
     /// <summary>
@@ -276,6 +279,9 @@ public class Game
                 OnInitialized.Dispatch(this);
             });
 
+            if (RuntimeInfo.IsDesktop)
+                HotReloadCallbackReceiver.CompilationFinished += hotReload;
+
             WindowHost.RunWindow();
         }
         catch (Exception ex)
@@ -287,4 +293,9 @@ public class Game
     public InternalGameContainer2D GetInternalGameContainer() => internalGameContainer2D;
 
     public void Exit() => Environment.Exit(0);
+
+    private void hotReload(Type[] types)
+    {
+        ON_HOT_RELOAD.Dispatch(types);
+    }
 }

@@ -49,7 +49,7 @@ public class DefaultTextbox : CompositeDrawable2D, IAcceptsFocus
                 Color = EngineBranding.BACKGROUND0,
                 BorderColor = ComplexColor.Single(EngineBranding.SLATE0),
                 BorderThickness = 2,
-                CornerRadius = 10
+                CornerRadius = 10,
             },
             new Container2D
             {
@@ -72,7 +72,7 @@ public class DefaultTextbox : CompositeDrawable2D, IAcceptsFocus
                             Size = new Vector2(1, 0),
                         }
                     }
-                ]
+                ],
             },
         ];
     }

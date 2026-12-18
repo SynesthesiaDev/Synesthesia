@@ -19,6 +19,8 @@ public class EngineDebugOverlay : CompositeDrawable2D
     private const long toggle_animation_length = 150;
     private const Easing toggle_animation_easing = Easing.Linear;
 
+    public static Anchor OverlayAnchor { get; set; } = Anchor.TopLeft;
+
     private readonly PlatformActionBinding toggleFrameCounter = new ActionBindingBuilder()
         .AddKeyboard(Key.F1, Key.LControl)
         .Build();
@@ -38,6 +40,33 @@ public class EngineDebugOverlay : CompositeDrawable2D
     private FrameCounter frameCounter = null!;
     private StatisticsPanel statisticsPanel = null!;
     private DebugPopup debugPopup = null!;
+    private readonly int offset = OverlayAnchor.HasFlagFast(Anchor.Left) ? 10 : -10;
+
+    public bool FrameCounterVisible
+    {
+        get => IsLoaded ? frameCounter.Visible : field;
+        set
+        {
+            field = value;
+            if (IsLoaded)
+            {
+                frameCounter.Visible = value;
+            }
+        }
+    } = true;
+
+    public bool StatisticsPanelVisible
+    {
+        get => IsLoaded ? statisticsPanel.Visible : field;
+        set
+        {
+            field = value;
+            if (IsLoaded)
+            {
+                statisticsPanel.Visible = value;
+            }
+        }
+    } = false;
 
     protected override void OnLoading()
     {
@@ -47,28 +76,29 @@ public class EngineDebugOverlay : CompositeDrawable2D
             new Container2D
             {
                 RelativeSizeAxes = Axes.Both,
-                Anchor = Anchor.TopLeft,
-                Origin = Anchor.TopLeft,
+                Anchor = OverlayAnchor,
+                Origin = OverlayAnchor,
                 Children =
                 [
                     new FillFlowContainer2D
                     {
-                        Position = new Vector2(10, 10),
+                        Position = new Vector2(offset, 10),
                         AutoSizeAxes = Axes.Both,
                         Direction = Direction.Vertical,
-                        Anchor = Anchor.TopLeft,
-                        Origin = Anchor.TopLeft,
+                        Anchor = OverlayAnchor,
+                        Origin = OverlayAnchor,
                         Spacing = 10f,
                         Children =
                         [
                             frameCounter = new FrameCounter
                             {
+                                Visible = FrameCounterVisible,
                                 Anchor = Anchor.TopLeft,
                                 Origin = Anchor.TopLeft,
                             },
                             statisticsPanel = new StatisticsPanel
                             {
-                                Visible = false,
+                                Visible = StatisticsPanelVisible,
                                 Anchor = Anchor.TopLeft,
                                 Origin = Anchor.TopLeft,
                             },
@@ -82,7 +112,7 @@ public class EngineDebugOverlay : CompositeDrawable2D
                 Origin = Anchor.BottomCentre,
                 Y = -60,
                 Visible = false,
-            }
+            },
         ];
 
         base.OnLoading();
@@ -104,6 +134,13 @@ public class EngineDebugOverlay : CompositeDrawable2D
         }
     }
 
+    protected override void Dispose(bool isDisposing)
+    {
+        toggleFrameCounter.Dispose();
+        toggleStatisticsPanel.Dispose();
+        base.Dispose(isDisposing);
+    }
+
     protected internal override bool OnPlatformBindingDown(PlatformActionBinding e)
     {
         var drawable = engineDebugElements.GetOrNull(e);
@@ -123,4 +160,5 @@ public class EngineDebugOverlay : CompositeDrawable2D
 
         return true;
     }
+
 }

@@ -48,7 +48,7 @@ public class SideScrollingPhysicsSolver : IPhysicsSolver2D
         return new Vector2
         {
             X = applyDragAxis(velocity.X, drag.X),
-            Y = applyDragAxis(velocity.Y, drag.Y)
+            Y = applyDragAxis(velocity.Y, drag.Y),
         };
     }
 
@@ -58,7 +58,7 @@ public class SideScrollingPhysicsSolver : IPhysicsSolver2D
         {
             > 0 => Math.Max(0, velocity - drag),
             < 0 => Math.Min(0, velocity + drag),
-            _ => 0f
+            _ => 0f,
         };
     }
 }

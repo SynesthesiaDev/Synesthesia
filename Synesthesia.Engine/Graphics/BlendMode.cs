@@ -14,13 +14,13 @@ public enum BlendMode : uint
     /// <summary>
     /// additive blending: dstRGB = (srcRGB * srcA) + dstRGB, dstA = dstA
     /// </summary>
-    Add = 2,
+    Additive = 2,
     /// <summary>color modulate: dstRGB = srcRGB * dstRGB, dstA = dstA</summary>
     Mod = 4,
     /// <summary>
     /// color multiply: dstRGB = (srcRGB * dstRGB) + (dstRGB * (1-srcA)), dstA = dstA
     /// </summary>
-    Mul = 8,
+    Multiply = 8,
     /// <summary>
     /// pre-multiplied alpha blending: dstRGBA = srcRGBA + (dstRGBA * (1-srcA))
     /// </summary>

@@ -7,5 +7,5 @@ public enum FaceCulling
 {
     Back,
     Front,
-    None
+    None,
 }

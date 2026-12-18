@@ -86,7 +86,7 @@ public class ScrollableContainer : Container2D
                 Children =
                 [
                     viewport,
-                ]
+                ],
             },
             scrollbarContainer = new Container2D
             {

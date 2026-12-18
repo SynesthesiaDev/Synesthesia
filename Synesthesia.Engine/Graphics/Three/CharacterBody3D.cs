@@ -62,7 +62,7 @@ public abstract class CharacterBody3D : CompositeDrawable3D
         var hitHandler = new CharacterSweepHandler(BodyHandle)
         {
             OriginalDisplacement = displacement,
-            ResolvedDisplacement = displacement // Default to moving normally if we hit nothing
+            ResolvedDisplacement = displacement, // Default to moving normally if we hit nothing
         };
 
         sim.Sweep(

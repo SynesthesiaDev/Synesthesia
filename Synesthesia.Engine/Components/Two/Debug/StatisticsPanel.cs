@@ -94,7 +94,7 @@ public class StatisticsPanel : EngineDebugElement
                         Direction = Direction.Vertical
                     }
                 ]
-            }
+            },
         ];
     }
 
@@ -148,14 +148,14 @@ public class StatisticsPanel : EngineDebugElement
                     Anchor = Anchor.CentreLeft,
                     Origin = Anchor.CentreLeft,
                     Text = name,
-                    Color = EngineBranding.TEXT1
+                    Color = EngineBranding.TEXT1,
                 },
                 valueText = new Text2D
                 {
                     Anchor = Anchor.CentreRight,
                     Origin = Anchor.CentreRight,
                     Text = string.Empty,
-                    Color = EngineBranding.TEXT2
+                    Color = EngineBranding.TEXT2,
                 },
             ];
         }

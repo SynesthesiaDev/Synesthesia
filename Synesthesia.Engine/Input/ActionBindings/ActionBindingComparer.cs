@@ -25,7 +25,7 @@ public class ActionBindingComparer : IEqualityComparer<IActionBinding>
                 c1.ActionBindings.Length == c2.ActionBindings.Length &&
                 c1.ActionBindings.All(comp1 => c2.ActionBindings.Any(comp2 => Equals(comp1, comp2))),
 
-            _ => x.Equals(y)
+            _ => x.Equals(y),
         };
     }
 

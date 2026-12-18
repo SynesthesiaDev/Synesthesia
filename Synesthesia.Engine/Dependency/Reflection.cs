@@ -4,6 +4,7 @@
 using System.Reflection;
 using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
+using Synesthesia.Engine.Animations;
 using Synesthesia.Engine.Graphics;
 using Synesthesia.Engine.Logging;
 using Synesthesia.Engine.Util.Bindables;
@@ -40,6 +41,32 @@ public static class Reflection
         }
     }
 
+    public static List<Type> FindClassesWithAttribute<T, TAttribute>() where TAttribute : Attribute
+    {
+        var baseType = typeof(T);
+
+        return
+        [
+            .. AppDomain.CurrentDomain.GetAssemblies()
+                .SelectMany(getLoadableTypes)
+                .Where(t => t is { IsClass: true, IsAbstract: false, IsGenericTypeDefinition: false }
+                            && baseType.IsAssignableFrom(t)
+                            && t.IsDefined(typeof(TAttribute), inherit: false)),
+        ];
+    }
+
+    private static IEnumerable<Type> getLoadableTypes(Assembly assembly)
+    {
+        try
+        {
+            return assembly.GetTypes();
+        }
+        catch (ReflectionTypeLoadException e)
+        {
+            return e.Types.Where(t => t != null)!;
+        }
+    }
+
     public static void CheckForDisposing(object target)
     {
         var currentType = target.GetType();
@@ -62,8 +89,12 @@ public static class Reflection
                     case IEventDispatcher { IsPooled: false, IsDisposed: false }:
                         Logger.Warning($"EventDispatcher {field.Name} (declared in {currentType.Name}) has not been disposed!", Logger.Runtime);
                         break;
+                    case Animator { IsDisposed: false }:
+                        Logger.Warning($"Animator {field.Name} (declared in {currentType.Name}) has not been disposed!", Logger.Runtime);
+                        break;
                 }
             }
+
             currentType = currentType.BaseType;
         }
     }
@@ -114,7 +145,7 @@ public static class Reflection
             VertexAttribPointerType.Float => sizeof(float),
             VertexAttribPointerType.UnsignedByte => sizeof(byte),
             VertexAttribPointerType.Int => sizeof(int),
-            _ => sizeof(float)
+            _ => sizeof(float),
         };
     }
 }

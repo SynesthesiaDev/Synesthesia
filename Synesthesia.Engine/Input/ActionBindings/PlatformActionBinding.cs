@@ -5,7 +5,7 @@ using Synesthesia.Common.Utils;
 
 namespace Synesthesia.Engine.Input.ActionBindings;
 
-public record PlatformActionBinding(IList<IActionBinding> AlternativeBindings)
+public record PlatformActionBinding(IList<IActionBinding> AlternativeBindings) : IDisposable
 {
     public override string ToString()
     {
@@ -25,5 +25,10 @@ public record PlatformActionBinding(IList<IActionBinding> AlternativeBindings)
     public bool ContainsBinding(IActionBinding binding, IEqualityComparer<IActionBinding> comparer)
     {
         return AlternativeBindings.Any(b => comparer.Equals(b, binding));
+    }
+
+    public void Dispose()
+    {
+        InputHandler.RemoveActionBinding(this);
     }
 }

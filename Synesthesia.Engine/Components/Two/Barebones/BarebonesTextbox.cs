@@ -113,7 +113,7 @@ public class BarebonesTextbox : CompositeDrawable2D, IAcceptsFocus
                         Color = TextColor
                     },
                     CaretDrawable = Caret.Invoke()
-                ]
+                ],
             },
         ];
 
@@ -470,6 +470,7 @@ public class BarebonesTextbox : CompositeDrawable2D, IAcceptsFocus
     protected override void Dispose(bool isDisposing)
     {
         Text.Dispose();
+        SelectionColor.Dispose();
         if (OnCommit.IsPooled) Pooled.STRING_DISPATCHER_POOL.Return(OnCommit);
         base.Dispose(isDisposing);
     }

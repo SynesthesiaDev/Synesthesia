@@ -499,5 +499,5 @@ public enum Key
     TrackNext,
 
     /// <summary>Indicates the last available keyboard key.</summary>
-    LastKey
+    LastKey,
 }

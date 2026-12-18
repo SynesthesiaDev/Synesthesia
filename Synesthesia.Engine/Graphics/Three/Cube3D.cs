@@ -59,7 +59,7 @@ public class Cube3D : Drawable3D
             // CCW
             indices.AddRange([
                 (uint)(baseIndex + 0), (uint)(baseIndex + 1), (uint)(baseIndex + 2),
-                (uint)(baseIndex + 0), (uint)(baseIndex + 2), (uint)(baseIndex + 3)
+                (uint)(baseIndex + 0), (uint)(baseIndex + 2), (uint)(baseIndex + 3),
             ]);
         }
 

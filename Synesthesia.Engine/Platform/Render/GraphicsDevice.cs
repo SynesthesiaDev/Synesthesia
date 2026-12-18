@@ -200,7 +200,7 @@ public class GraphicsDevice
                 {
                     TextureFilterMode.Nearest => ((int)TextureMinFilter.Nearest, (int)TextureMagFilter.Nearest),
                     TextureFilterMode.Trilinear => ((int)TextureMinFilter.LinearMipmapLinear, (int)TextureMagFilter.Linear),
-                    _ => ((int)TextureMinFilter.Linear, (int)TextureMagFilter.Linear)
+                    _ => ((int)TextureMinFilter.Linear, (int)TextureMagFilter.Linear),
                 };
                 OpenGL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, min);
                 OpenGL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, mag);
