@@ -44,6 +44,11 @@ public class State<T>(T defaultValue) : IState<T>
         }
     }
 
+    public void TriggerChange()
+    {
+        setValue(current);
+    }
+
     public void BindTo(State<T> other)
     {
         ObjectDisposedException.ThrowIf(IsDisposed, "State is already disposed");

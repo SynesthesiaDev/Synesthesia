@@ -12,7 +12,6 @@ using Synesthesia.Engine.Input.Events;
 using Synesthesia.Engine.Threading;
 using Synesthesia.Engine.Timing;
 using Synesthesia.Engine.Util;
-using Synesthesia.Engine.Util.Bindables;
 
 namespace Synesthesia.Engine.Components.Two.Debug;
 
@@ -91,7 +90,7 @@ public class FrameCounter : EngineDebugElement
         private Text2D frameTimeText = null!;
         private Text2D maxFpsText = null!;
 
-        private BindableListener<bool> activeRateListener = null!;
+        private IDisposable activeThreadState = null!;
 
         protected override void OnLoading()
         {
@@ -148,7 +147,7 @@ public class FrameCounter : EngineDebugElement
 
         protected override void LoadComplete()
         {
-            activeRateListener = thread.IsActive.OnValueChange(e =>
+            activeThreadState = thread.IsActive.OnChange(e =>
             {
                 maxFps = e.NewValue ? thread.ActiveUpdateRate.Value : thread.InactiveUpdateRate.Value;
                 maxFpsText.Text = $"/{maxFps}";
@@ -178,7 +177,7 @@ public class FrameCounter : EngineDebugElement
 
         protected override void Dispose(bool isDisposing)
         {
-            thread.IsActive.Unregister(activeRateListener);
+            activeThreadState.Dispose();
             base.Dispose(isDisposing);
         }
     }

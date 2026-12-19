@@ -5,8 +5,8 @@ using System.Collections.Concurrent;
 using Synesthesia.Engine.Dependency;
 using Synesthesia.Engine.Logging;
 using Synesthesia.Engine.Timing;
-using Synesthesia.Engine.Util.Bindables;
 using Synesthesia.Engine.Util.Future;
+using Synesthesia.Engine.Util.StateManagement;
 
 namespace Synesthesia.Engine.Threading;
 
@@ -17,11 +17,11 @@ public abstract class ThreadRunner : IDisposable
 
     public Thread Thread { get; private set; } = null!;
 
-    public readonly Bindable<long> ActiveUpdateRate = new(default_active_update_rate);
+    public readonly State<long> ActiveUpdateRate = new(default_active_update_rate);
 
-    public readonly Bindable<long> InactiveUpdateRate = new(default_inactive_update_rate);
+    public readonly State<long> InactiveUpdateRate = new(default_inactive_update_rate);
 
-    public readonly Bindable<bool> IsActive = new(defaultInternalValue: true);
+    public readonly State<bool> IsActive = new(defaultValue: true);
 
     private readonly FrameStatistics frameStatistics = new();
 
@@ -31,7 +31,7 @@ public abstract class ThreadRunner : IDisposable
 
     public ulong FrameIndex { get; private set; }
 
-    public CompletableFuture<ThreadRunner> LoadFuture = new CompletableFuture<ThreadRunner>();
+    public readonly CompletableFuture<ThreadRunner> LoadFuture = new CompletableFuture<ThreadRunner>();
 
     public abstract ThreadType Type { get; }
 
@@ -70,23 +70,23 @@ public abstract class ThreadRunner : IDisposable
             IsBackground = true,
         };
 
-        ActiveUpdateRate.OnValueChange(e =>
+        ActiveUpdateRate.OnChange(e =>
         {
             if (IsActive.Value)
                 clock.MaximumUpdateHz = e.NewValue;
-        }, triggerOnce: true);
+        }, runNow: true);
 
-        InactiveUpdateRate.OnValueChange(e =>
+        InactiveUpdateRate.OnChange(e =>
         {
             if (!IsActive.Value)
                 clock.MaximumUpdateHz = e.NewValue;
         });
 
-        IsActive.OnValueChange(e =>
+        IsActive.OnChange(e =>
         {
             clock.MaximumUpdateHz = e.NewValue ? ActiveUpdateRate.Value : InactiveUpdateRate.Value;
             frameStatistics.Clear();
-        }, triggerOnce: true);
+        }, runNow: true);
 
         IsActive.BindTo(game.WindowHost.WindowActive);
 

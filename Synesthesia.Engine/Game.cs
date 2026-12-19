@@ -3,7 +3,6 @@
 
 using Synesthesia.Engine.Audio;
 using Synesthesia.Engine.Dependency;
-using Synesthesia.Engine.Events;
 using Synesthesia.Engine.Graphics;
 using Synesthesia.Engine.Graphics.Textures;
 using Synesthesia.Engine.Graphics.Three;
@@ -18,6 +17,7 @@ using Synesthesia.Engine.Threading.Threads;
 using Synesthesia.Engine.Util.Future;
 using Synesthesia.Resources;
 using Synesthesia.Utils;
+using Synesthesia.Utils.Events;
 
 namespace Synesthesia.Engine;
 
@@ -38,7 +38,7 @@ public class Game
     private bool initialized;
 
     public static readonly EventDispatcher<Type[]> ON_HOT_RELOAD = new EventDispatcher<Type[]>();
-    public readonly SingleOffEventDispatcher<Game> OnInitialized = new SingleOffEventDispatcher<Game>();
+    public readonly EventDispatcher<Game> OnInitialized = new EventDispatcher<Game>();
 
     /// <summary>
     /// Resource store which contains Textures. Is <see cref="CachedResourceStore{Texture}"/>, <see cref="AsyncResourceStore{Texture}"/>, and <see cref="DeferredResourceStore{Texture}"/>.
@@ -271,7 +271,7 @@ public class Game
                 InputHandler.Dispose();
             });
 
-            WindowHost.WindowActive.OnValueChange(e => InputHandler.FocusedDrawable?.OnWindowActiveChange(e.NewValue));
+            WindowHost.WindowActive.OnChange(e => InputHandler.FocusedDrawable?.OnWindowActiveChange(e.NewValue));
 
             CompletableFuture.All(RenderThread.LoadFuture, UpdateThread.LoadFuture, AudioThread.LoadFuture, InputThread.LoadFuture).Then(_ =>
             {

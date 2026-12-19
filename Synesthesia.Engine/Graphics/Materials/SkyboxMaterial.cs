@@ -42,7 +42,7 @@ public sealed class SkyboxMaterial(string name) : Material
 
         // 2. Allow drawing at max depth (1.0) and don't write to the depth buffer
         graphicsDevice.OpenGL.DepthFunc(DepthFunction.Lequal);
-        graphicsDevice.OpenGL.DepthMask(false);
+        graphicsDevice.OpenGL.DepthMask(flag: false);
 
         graphicsDevice.BindShader(Shader);
         if (Texture != null) graphicsDevice.BindTexture(Texture, TextureFilterMode);

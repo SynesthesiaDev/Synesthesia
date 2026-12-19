@@ -4,7 +4,6 @@
 using System.Numerics;
 using Synesthesia.Engine.Animations.Easings;
 using Synesthesia.Engine.Dependency;
-using Synesthesia.Engine.Events;
 using Synesthesia.Engine.Extensions;
 using Synesthesia.Engine.Graphics;
 using Synesthesia.Engine.Graphics.Layout;
@@ -16,8 +15,9 @@ using Synesthesia.Engine.Input;
 using Synesthesia.Engine.Input.Events;
 using Synesthesia.Engine.Platform.Host;
 using Synesthesia.Engine.Util;
-using Synesthesia.Engine.Util.Bindables;
 using Synesthesia.Engine.Util.Pooling;
+using Synesthesia.Engine.Util.StateManagement;
+using Synesthesia.Utils.Events;
 using Synesthesia.Utils.Extensions;
 
 namespace Synesthesia.Engine.Components.Two.Barebones;
@@ -31,9 +31,9 @@ public class BarebonesTextbox : CompositeDrawable2D, IAcceptsFocus
 
     public required Func<TextboxCaret> Caret { get; init; }
 
-    public readonly Bindable<Color> SelectionColor = new(EngineBranding.PINK.WithOpacity(0.5f));
+    public readonly State<Color> SelectionColor = new(EngineBranding.NEW_BUTTON_LIGHT_BG.WithOpacity(0.5f));
 
-    public readonly Bindable<string> Text = new(string.Empty);
+    public readonly State<string> Text = new(string.Empty);
 
     public readonly EventDispatcher<string> OnCommit = Pooled.STRING_DISPATCHER_POOL.Rent();
 
@@ -122,13 +122,13 @@ public class BarebonesTextbox : CompositeDrawable2D, IAcceptsFocus
 
     protected override void LoadComplete()
     {
-        Text.OnValueChange(e =>
+        Text.OnChange(e =>
         {
             Text2D.Text = IsPassword ? getMaskedText(e.NewValue) : e.NewValue;
             updateVisualState();
         });
 
-        SelectionColor.OnValueChange(e =>
+        SelectionColor.OnChange(e =>
         {
             selectionBox.FadeColorTo(e.NewValue, 150, Easing.OutCubic);
         });
@@ -471,7 +471,7 @@ public class BarebonesTextbox : CompositeDrawable2D, IAcceptsFocus
     {
         Text.Dispose();
         SelectionColor.Dispose();
-        if (OnCommit.IsPooled) Pooled.STRING_DISPATCHER_POOL.Return(OnCommit);
+        Pooled.STRING_DISPATCHER_POOL.Return(OnCommit);
         base.Dispose(isDisposing);
     }
 }

@@ -4,7 +4,6 @@
 using System.Numerics;
 using Synesthesia.Engine.Animations.Easings;
 using Synesthesia.Engine.Components.Two.Barebones;
-using Synesthesia.Engine.Events;
 using Synesthesia.Engine.Graphics;
 using Synesthesia.Engine.Graphics.Layout;
 using Synesthesia.Engine.Graphics.Two;
@@ -12,24 +11,25 @@ using Synesthesia.Engine.Graphics.Two.Container;
 using Synesthesia.Engine.Input;
 using Synesthesia.Engine.Input.Events;
 using Synesthesia.Engine.Util;
-using Synesthesia.Engine.Util.Bindables;
+using Synesthesia.Engine.Util.StateManagement;
+using Synesthesia.Utils.Events;
 
 namespace Synesthesia.Engine.Components.Two.Default;
 
 public class DefaultTextbox : CompositeDrawable2D, IAcceptsFocus
 {
-    private static readonly ComplexColor border_active_color = ComplexColor.Single(EngineBranding.PURPLE);
-    private static readonly ComplexColor border_inactive_color = ComplexColor.Single(EngineBranding.SLATE0);
+    private static readonly ComplexColor border_active_color = ComplexColor.Single(EngineBranding.LIGHT_BLUE);
+    private static readonly ComplexColor border_inactive_color = ComplexColor.Single(EngineBranding.NEW_BUTTON_DARK_BG);
 
     public bool IsFocused { get; private set; }
 
-    public readonly Bindable<bool> IsPassword = new Bindable<bool>(defaultInternalValue: false);
+    public readonly State<bool> IsPassword = new State<bool>(defaultValue: false);
     public int MaxLenght { get; init; }
     public Func<string, bool>? Filter { get; init; }
 
     public EventDispatcher<string> OnCommit => textbox.OnCommit;
-    public Bindable<string> Text => textbox.Text;
-    public Bindable<Color> SelectionColor => textbox.SelectionColor;
+    public State<string> Text => textbox.Text;
+    public State<Color> SelectionColor => textbox.SelectionColor;
     public bool HasSelection => textbox.HasSelection;
     public string SelectedText => textbox.SelectedText;
 
@@ -46,8 +46,8 @@ public class DefaultTextbox : CompositeDrawable2D, IAcceptsFocus
             background = new Box2D
             {
                 RelativeSizeAxes = Axes.Both,
-                Color = EngineBranding.BACKGROUND0,
-                BorderColor = ComplexColor.Single(EngineBranding.SLATE0),
+                Color = EngineBranding.NEW_DARKEST,
+                BorderColor = ComplexColor.Single(EngineBranding.NEW_BUTTON_DARK_BG),
                 BorderThickness = 2,
                 CornerRadius = 10,
             },
@@ -62,7 +62,7 @@ public class DefaultTextbox : CompositeDrawable2D, IAcceptsFocus
                     textbox = new BarebonesTextbox
                     {
                         RelativeSizeAxes = Axes.Both,
-                        TextColor = EngineBranding.TEXT1,
+                        TextColor = EngineBranding.NEW_TEXT,
                         MaxLenght = MaxLenght,
                         Filter = Filter,
                         IsPassword = IsPassword.Value,
@@ -79,12 +79,12 @@ public class DefaultTextbox : CompositeDrawable2D, IAcceptsFocus
 
     protected override void LoadComplete()
     {
-        IsPassword.OnValueChange(e => textbox.IsPassword = e.NewValue);
+        IsPassword.OnChange(e => textbox.IsPassword = e.NewValue);
     }
 
     private void updateVisualState()
     {
-        var backgroundColor = ColorUtil.FromComponentState(IsHovered, EngineBranding.BACKGROUND0, 0.2f);
+        var backgroundColor = ColorUtil.FromComponentState(IsHovered, EngineBranding.NEW_DARKEST, 0.2f);
         var borderColor = ColorUtil.FromComponentState(IsFocused, IsHovered, border_active_color, border_inactive_color, 0.2f);
 
         background.FadeColorTo(backgroundColor, 150, Easing.OutCubic);

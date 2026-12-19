@@ -1,8 +1,8 @@
 ﻿using System.Numerics;
-using Synesthesia.Engine.Events;
 using Synesthesia.Engine.Platform.Render;
-using Synesthesia.Engine.Util.Bindables;
 using Synesthesia.Engine.Util.Future;
+using Synesthesia.Engine.Util.StateManagement;
+using Synesthesia.Utils.Events;
 
 namespace Synesthesia.Engine.Platform.Host;
 
@@ -16,9 +16,9 @@ public interface IWindowHost : IDisposable
     EventDispatcher<Nothing> OnDeviceLowMemory { get; }
     EventDispatcher<SystemTheme> OnSystemThemeChanged { get; }
     EventDispatcher<Vector4> OnSafeAreaChanged { get; }
-    Bindable<bool> CursorInWindow { get; }
-    Bindable<WindowState> WindowState { get; }
-    Bindable<bool> WindowActive { get; }
+    State<bool> CursorInWindow { get; }
+    State<WindowState> WindowState { get; }
+    State<bool> WindowActive { get; }
 
     string Title { get; set; }
 

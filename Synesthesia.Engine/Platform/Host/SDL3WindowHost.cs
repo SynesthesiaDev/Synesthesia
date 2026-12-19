@@ -10,15 +10,15 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using OpenTabletDriver.Plugin.Tablet;
 using Synesthesia.Engine.Dependency;
-using Synesthesia.Engine.Events;
 using Synesthesia.Engine.Extensions;
 using Synesthesia.Engine.Input;
 using Synesthesia.Engine.Input.Events;
 using Synesthesia.Engine.Logging;
 using Synesthesia.Engine.Platform.Render;
-using Synesthesia.Engine.Util.Bindables;
 using Synesthesia.Engine.Util.Future;
+using Synesthesia.Engine.Util.StateManagement;
 using Synesthesia.Utils;
+using Synesthesia.Utils.Events;
 using Synesthesia.Utils.Extensions;
 using static SDL3.SDL;
 
@@ -39,8 +39,6 @@ public class SDL3WindowHost : IWindowHost
 
     private readonly ConcurrentQueue<Action> commandQueue = new();
 
-    private readonly BindableEventSource windowStateEventSource = new BindableEventSource();
-
     #region Events
 
     public EventDispatcher<bool> ExitRequested { get; } = new();
@@ -53,11 +51,11 @@ public class SDL3WindowHost : IWindowHost
 
     public EventDispatcher<Vector4> OnSafeAreaChanged { get; } = new EventDispatcher<Vector4>();
 
-    public Bindable<bool> CursorInWindow { get; } = new Bindable<bool>(defaultInternalValue: false);
+    public State<bool> CursorInWindow { get; } = new State<bool>(defaultValue: false);
 
-    public Bindable<WindowState> WindowState { get; } = new Bindable<WindowState>(Platform.WindowState.Normal);
+    public State<WindowState> WindowState { get; } = new State<WindowState>(Platform.WindowState.Normal);
 
-    public Bindable<bool> WindowActive { get; } = new Bindable<bool>(defaultInternalValue: false);
+    public State<bool> WindowActive { get; } = new State<bool>(defaultValue: false);
 
     #endregion
 
@@ -238,7 +236,7 @@ public class SDL3WindowHost : IWindowHost
                 Surface = Surface,
             };
 
-            WindowState.OnValueChange(e => updateWindowState(e.NewValue), ignoresSource: windowStateEventSource);
+            WindowState.OnChange(e => updateWindowState(e.NewValue));
 
             GraphicsDevice.Initialize();
 
@@ -382,19 +380,19 @@ public class SDL3WindowHost : IWindowHost
 
         if (flags.HasFlagFast(WindowFlags.Fullscreen))
         {
-            WindowState.Set(Platform.WindowState.Fullscreen, windowStateEventSource);
+            WindowState.Value = Platform.WindowState.Fullscreen;
         }
         else if (flags.HasFlagFast(WindowFlags.Maximized))
         {
-            WindowState.Set(Platform.WindowState.Maximised, windowStateEventSource);
+            WindowState.Value = Platform.WindowState.Maximised;
         }
         else if (flags.HasFlagFast(WindowFlags.Minimized))
         {
-            WindowState.Set(Platform.WindowState.Minimised, windowStateEventSource);
+            WindowState.Value = Platform.WindowState.Minimised;
         }
         else
         {
-            WindowState.Set(Platform.WindowState.Normal, windowStateEventSource);
+            WindowState.Value = Platform.WindowState.Normal;
         }
 
         // GetWindowSizeInPixels(handle, out int w, out int h);

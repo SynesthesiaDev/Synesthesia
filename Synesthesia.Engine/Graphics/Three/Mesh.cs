@@ -73,7 +73,7 @@ public class Mesh(string name, Vertex3D[] vertices, uint[] indices) : INamedReso
                 uint location = (uint)(5 + i);
                 gl.EnableVertexAttribArray(location);
 
-                gl.VertexAttribPointer(location, 4, VertexAttribPointerType.Float, false, (uint)stride, (void*)(i * 16));
+                gl.VertexAttribPointer(location, 4, VertexAttribPointerType.Float, normalized: false, (uint)stride, (void*)(i * 16));
 
                 gl.VertexAttribDivisor(location, 1);
             }

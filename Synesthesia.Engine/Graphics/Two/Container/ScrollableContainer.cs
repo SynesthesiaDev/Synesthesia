@@ -6,7 +6,7 @@ using Synesthesia.Engine.Animations;
 using Synesthesia.Engine.Animations.Easings;
 using Synesthesia.Engine.Graphics.Layout;
 using Synesthesia.Engine.Timing;
-using Synesthesia.Engine.Util.Bindables;
+using Synesthesia.Engine.Util.StateManagement;
 using Synesthesia.Utils.Extensions;
 
 namespace Synesthesia.Engine.Graphics.Two.Container;
@@ -20,7 +20,7 @@ public class ScrollableContainer : Container2D
 
     public readonly float ScrollDistance = 80;
 
-    private readonly BindableDouble currentScrollPosition = new();
+    private readonly State<double> currentScrollPosition = new(0.0);//TODO add clamp
 
     public double ScrollPosition
     {
@@ -113,7 +113,7 @@ public class ScrollableContainer : Container2D
 
     protected override void LoadComplete()
     {
-        currentScrollPosition.OnValueChange(e =>
+        currentScrollPosition.OnChange(e =>
         {
             var scrollValue = extent <= 0.0 ? 0.0 : Math.Clamp(e.NewValue, 0.0, extent);
 

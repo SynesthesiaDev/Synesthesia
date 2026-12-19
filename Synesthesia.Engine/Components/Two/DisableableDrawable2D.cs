@@ -14,7 +14,7 @@ public class DisableableDrawable2D : CompositeDrawable2D
     private const long transform_length = 150;
     private Box2D disabledOverlay = null!;
 
-    public readonly State<bool> Disabled = new State<bool>(false);
+    public readonly State<bool> Disabled = new State<bool>(defaultValue: false);
 
     protected override void OnLoading()
     {

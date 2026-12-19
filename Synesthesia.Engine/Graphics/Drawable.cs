@@ -5,7 +5,6 @@ using System.Diagnostics;
 using System.Globalization;
 using Synesthesia.Engine.Animations;
 using Synesthesia.Engine.Dependency;
-using Synesthesia.Engine.Events;
 using Synesthesia.Engine.Graphics.Layout;
 using Synesthesia.Engine.Graphics.Two;
 using Synesthesia.Engine.Logging;
@@ -13,6 +12,7 @@ using Synesthesia.Engine.Threading;
 using Synesthesia.Engine.Timing;
 using Synesthesia.Engine.Util.Pooling;
 using Synesthesia.Engine.Util.Statistics;
+using Synesthesia.Utils.Events;
 
 namespace Synesthesia.Engine.Graphics;
 
@@ -22,7 +22,7 @@ public abstract class Drawable : IDisposable
 
     internal readonly object LoadLock = new();
 
-    public readonly SingleOffEventDispatcher<Drawable> OnLoadComplete = Pooled.DRAWABLE_LOAD_DISPATCHER_POOL.Rent();
+    public readonly EventDispatcher<Drawable> OnLoadComplete = Pooled.DRAWABLE_LOAD_DISPATCHER_POOL.Rent();
 
     private static readonly StopwatchClock performance_watch = new(start: true);
 

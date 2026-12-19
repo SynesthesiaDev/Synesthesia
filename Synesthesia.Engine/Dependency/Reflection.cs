@@ -7,7 +7,8 @@ using Silk.NET.OpenGL;
 using Synesthesia.Engine.Animations;
 using Synesthesia.Engine.Graphics;
 using Synesthesia.Engine.Logging;
-using Synesthesia.Engine.Util.Bindables;
+using Synesthesia.Engine.Util.StateManagement;
+using Synesthesia.Utils.Events;
 
 namespace Synesthesia.Engine.Dependency;
 
@@ -15,8 +16,9 @@ public static class Reflection
 {
     private static readonly Type[] disposing_warning_targets =
     [
-        typeof(IBindable),
-        typeof(IEventDispatcher),
+        typeof(IState<object>),
+        typeof(EventDispatcher<object>),
+        typeof(Animator)
     ];
 
     public static void ResolveDependencies(object target)
@@ -83,12 +85,10 @@ public static class Reflection
 
                 switch (value)
                 {
-                    case IBindable { IsDisposed: false }:
-                        Logger.Warning($"Bindable {field.Name} (declared in {currentType.Name}) has not been disposed!", Logger.Runtime);
-                        break;
-                    case IEventDispatcher { IsPooled: false, IsDisposed: false }:
-                        Logger.Warning($"EventDispatcher {field.Name} (declared in {currentType.Name}) has not been disposed!", Logger.Runtime);
-                        break;
+                    //TODO port to state
+                    // case IBindable { IsDisposed: false }:
+                    //     Logger.Warning($"Bindable {field.Name} (declared in {currentType.Name}) has not been disposed!", Logger.Runtime);
+                    //     break;
                     case Animator { IsDisposed: false }:
                         Logger.Warning($"Animator {field.Name} (declared in {currentType.Name}) has not been disposed!", Logger.Runtime);
                         break;

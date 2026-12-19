@@ -84,7 +84,7 @@ public class EditorController : CompositeDrawable3D
     {
         if (e is MouseButtonInputInputEvent { Button: MouseButton.Right })
         {
-            inputHandler.SetMouseCaptured(true);
+            inputHandler.SetMouseCaptured(captured: true);
             mouseCaptured = true;
             return true;
         }
@@ -96,7 +96,7 @@ public class EditorController : CompositeDrawable3D
     {
         if (e is MouseButtonInputInputEvent { Button: MouseButton.Right })
         {
-            inputHandler.SetMouseCaptured(false);
+            inputHandler.SetMouseCaptured(captured: false);
             mouseCaptured = false;
             return;
         }

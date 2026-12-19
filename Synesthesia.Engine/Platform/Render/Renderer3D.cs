@@ -52,7 +52,7 @@ public class Renderer3D : IRenderer<Vertex3D>
         OpenGL.DepthFunc(DepthFunction.Less);
         OpenGL.Enable(EnableCap.Blend);
         OpenGL.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
-        OpenGL.DepthMask(true);
+        OpenGL.DepthMask(flag: true);
 
         OpenGL.Clear(ClearBufferMask.DepthBufferBit);
 
@@ -83,7 +83,7 @@ public class Renderer3D : IRenderer<Vertex3D>
             {
                 OpenGL.Enable(EnableCap.CullFace);
                 OpenGL.CullFace(TriangleFace.Back);
-                OpenGL.DepthMask(true);
+                OpenGL.DepthMask(flag: true);
             }
         }
 

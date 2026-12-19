@@ -46,7 +46,7 @@ public class FpsController : CharacterBody3D
 
     protected override void OnLoading()
     {
-        inputHandler.SetMouseCaptured(true);
+        inputHandler.SetMouseCaptured(captured: true);
         Children =
         [
             Camera = new Camera(),

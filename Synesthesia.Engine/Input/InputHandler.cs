@@ -4,7 +4,6 @@
 using System.Collections.Concurrent;
 using System.Numerics;
 using Faster.Map.Core;
-using Synesthesia.Engine.Events;
 using Synesthesia.Engine.Graphics.Two.Container;
 using Synesthesia.Engine.Input.ActionBindings;
 using Synesthesia.Engine.Input.Events;
@@ -16,6 +15,7 @@ using System.Runtime.InteropServices;
 using Synesthesia.Common.Utils;
 using Synesthesia.Engine.Graphics.Three;
 using Synesthesia.Engine.Util.Statistics;
+using Synesthesia.Utils.Events;
 
 namespace Synesthesia.Engine.Input;
 
