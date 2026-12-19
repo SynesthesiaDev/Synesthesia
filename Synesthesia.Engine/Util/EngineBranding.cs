@@ -27,7 +27,7 @@ public static class EngineBranding
     public static readonly Color NEW_BUTTON_LIGHT_BG = Color.FromHex("#97B2E6");
     public static readonly Color NEW_BLACK_TEXT = Color.FromHex("#0B1428");
 
-    public static readonly Color NEW_BUTTON_DARK_BG = Color.FromHex("#222A3D");
+    public static readonly Color NEW_BUTTON_DARK_BG = Color.FromHex("#333F5C");
     public static readonly Color NEW_BUTTON_DARK_DISABLED = Color.FromHex("#202328")
         ;
     public static readonly Color NEW_TEXT = Color.FromHex("#B2C9F0");
@@ -36,5 +36,5 @@ public static class EngineBranding
     public static readonly Color NEW_PRIMARY = Color.FromHex("#B2C9F0");
     public static readonly Color NEW_PRIMARY_DISABLED = Color.FromHex("606E89");
     public static readonly Color NEW_BACKGROUND = Color.FromHex("#0B1428");
-
+    public static readonly Color NEW_DARKEST = Color.FromHex("#070E1C");
 }

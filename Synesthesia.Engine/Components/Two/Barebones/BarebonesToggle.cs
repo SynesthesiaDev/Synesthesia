@@ -1,26 +1,22 @@
 ﻿// Copyright (c) 2026 SynesthesiaDev <synesthesiadev@proton.me>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
-using Synesthesia.Engine.Dependency;
 using Synesthesia.Engine.Graphics.Two;
 using Synesthesia.Engine.Input;
 using Synesthesia.Engine.Input.Events;
-using Synesthesia.Engine.Util.Bindables;
+using Synesthesia.Engine.Util.StateManagement;
 
 namespace Synesthesia.Engine.Components.Two.Barebones;
 
 public abstract class BarebonesToggle : CompositeDrawable2D
 {
-    private BindableListener<bool> checkedListener = null!;
-
-    [ExternalOwnership]
-    public required Bindable<bool> Checked { get; set; }
+    public readonly State<bool> Checked = new State<bool>(defaultValue: false);
 
     protected abstract void OnToggle(bool toggled);
 
     protected override void LoadComplete()
     {
-        checkedListener = Checked.OnValueChange(e => OnToggle(e.NewValue), triggerOnce: true);
+        Checked.OnChange(e => OnToggle(e.NewValue), runNow: true);
         base.LoadComplete();
     }
 
@@ -37,7 +33,7 @@ public abstract class BarebonesToggle : CompositeDrawable2D
 
     protected override void Dispose(bool isDisposing)
     {
-        Checked.Unregister(checkedListener);
+        Checked.Dispose();
         base.Dispose(isDisposing);
     }
 }

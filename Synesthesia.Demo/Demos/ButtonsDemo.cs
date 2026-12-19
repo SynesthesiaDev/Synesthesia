@@ -5,7 +5,7 @@ using System.Numerics;
 using Synesthesia.Engine.Components.Two.Default;
 using Synesthesia.Engine.Graphics.Layout;
 using Synesthesia.Engine.Graphics.Two.Container;
-using Synesthesia.Engine.Util.Bindables;
+using Synesthesia.Engine.Util.StateManagement;
 
 namespace Synesthesia.Demo.Demos;
 
@@ -14,17 +14,13 @@ public class ButtonsDemo : DemoSceneDrawable2D
 {
     private static readonly Vector2 button_size = new Vector2(440, 52);
 
-    private FillFlowContainer2D container = null!;
-    private readonly Bindable<bool> disabled = new Bindable<bool>(false);
-    private DefaultButton primary = null!;
-    private DefaultButton secondary = null!;
-
+    private readonly State<bool> disabled = new State<bool>(false);
 
     protected override void OnLoading()
     {
         Children =
         [
-            container = new FillFlowContainer2D
+            new FillFlowContainer2D
             {
                 AutoSizeAxes = Axes.Both,
                 Anchor = Anchor.Centre,
@@ -32,26 +28,27 @@ public class ButtonsDemo : DemoSceneDrawable2D
                 Spacing = 15f,
                 Children =
                 [
-                    primary = new DefaultButton
+                   new DefaultButton
                     {
                         Size = button_size,
-                        Style = DefaultComponentColors.PRIMARY
+                        Style = DefaultComponentColors.PRIMARY,
+                        Disabled = { Ref = disabled }
                     },
-                    secondary = new DefaultButton
+                    new DefaultButton
                     {
                         Size = button_size,
-                        Style = DefaultComponentColors.SECONDARY
+                        Style = DefaultComponentColors.SECONDARY,
+                        Disabled = { Ref = disabled }
                     },
                     new DefaultToggle
                     {
-                        Checked = disabled,
+                        Checked = { Ref = disabled },
                     },
                 ]
             }
         ];
 
-        primary.Disabled.BindTo(disabled);
-        secondary.Disabled.BindTo(disabled);
+        base.OnLoading();
     }
 
     protected override void Dispose(bool isDisposing)

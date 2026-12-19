@@ -88,7 +88,21 @@ internal static class Demo
                                     Origin = Anchor.TopCentre,
                                     AutoSizeAxes = Axes.Both,
                                     Spacing = 10f,
-                                    Y = 10
+                                    Y = 10,
+                                    Children =
+                                    [
+                                        new DefaultButton
+                                        {
+                                            Text = "Clear",
+                                            Size = button_size,
+                                            Style = DefaultComponentColors.PRIMARY,
+                                            FontSize = 16,
+                                            OnClick = () =>
+                                            {
+                                                setDemo(null, null);
+                                            }
+                                        }
+                                    ]
                                 },
                             ]
                         },
@@ -103,11 +117,11 @@ internal static class Demo
             ];
         }
 
-        private void setDemo(DemoSceneDrawable2D? demo, Type demoType)
+        private void setDemo(DemoSceneDrawable2D? demo, Type? demoType)
         {
+            demoSceneContainer.RemoveAllChildren();
             if (demo == null) return;
 
-            demoSceneContainer.RemoveAllChildren();
             lastDemoType = demoType;
             demoSceneContainer.AddChild(demo);
         }

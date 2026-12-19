@@ -20,7 +20,7 @@ public class DefaultToggle : BarebonesToggle
 
     protected override void OnLoading()
     {
-        Size = new Vector2(67, 32);
+        Size = new Vector2(64, 32);
         Children =
         [
             new Container2D
@@ -31,15 +31,15 @@ public class DefaultToggle : BarebonesToggle
                     background = new Box2D
                     {
                         RelativeSizeAxes = Axes.Both,
-                        Color = EngineBranding.BACKGROUND0,
+                        Color = EngineBranding.NEW_DARKEST,
                         BorderThickness = 2,
                         CornerRadius = 999,
-                        BorderColor = ComplexColor.Single(EngineBranding.NEW_PRIMARY),
+                        BorderColor = Checked.Value ? ComplexColor.Single(EngineBranding.NEW_BUTTON_LIGHT_BG) : ComplexColor.Single(EngineBranding.NEW_BUTTON_DARK_BG),
                     },
                     head = new Box2D
                     {
                         Size = new Vector2(24, 24),
-                        Color = EngineBranding.PINK,
+                        Color = Checked.Value ? EngineBranding.NEW_BUTTON_LIGHT_BG : EngineBranding.NEW_BUTTON_DARK_BG,
                         CornerRadius = 999,
                         Anchor = Anchor.CentreLeft,
                         Origin = Anchor.CentreLeft,
@@ -68,8 +68,8 @@ public class DefaultToggle : BarebonesToggle
         var isChecked = Checked.Value;
         head.MoveXTo(getHeadPosition(isChecked), 150, Easing.OutBack);
 
-        var headColor = isChecked ? EngineBranding.NEW_BUTTON_LIGHT_BG : EngineBranding.SLATE1;
-        var borderColor = isChecked ? ComplexColor.Single(EngineBranding.NEW_BUTTON_LIGHT_BG) : ComplexColor.Single(EngineBranding.SLATE1);
+        var headColor = isChecked ? EngineBranding.NEW_BUTTON_LIGHT_BG : EngineBranding.NEW_BUTTON_DARK_BG;
+        var borderColor = isChecked ? ComplexColor.Single(EngineBranding.NEW_BUTTON_LIGHT_BG) : ComplexColor.Single(EngineBranding.NEW_BUTTON_DARK_BG);
 
         var headHover = IsHovered ? headColor.Lighten(0.2f) : headColor;
         var borderHover = IsHovered ? borderColor.Lighten(0.2f) : borderColor;
@@ -78,7 +78,7 @@ public class DefaultToggle : BarebonesToggle
         background.FadeBorderColorTo(borderHover, 150, Easing.OutCubic);
     }
 
-    private float getHeadPosition(bool state) => state ? 37f : 5f;
+    private static float getHeadPosition(bool state) => state ? 35f : 5f;
 
     protected override void OnToggle(bool toggled)
     {
