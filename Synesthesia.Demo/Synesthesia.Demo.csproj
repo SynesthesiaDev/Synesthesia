@@ -12,4 +12,10 @@
       <ProjectReference Include="..\Synesthesia.Engine\Synesthesia.Engine.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <PackageReference Include="SynesthesiaDev.ConfigLib" Version="2026.902.0" />
+      <PackageReference Include="SynesthesiaDev.Synx" Version="2026.902.0" />
+      <PackageReference Include="SynesthesiaDev.Synx.Codon" Version="2026.902.0" />
+    </ItemGroup>
+
 </Project>

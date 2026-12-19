@@ -6,8 +6,13 @@ using Synesthesia.Engine.Dependency;
 using Synesthesia.Engine.Graphics.Layout;
 using Synesthesia.Engine.Graphics.Two;
 using Synesthesia.Engine.Graphics.Two.Container;
+using Synesthesia.Engine.Logging;
 using Synesthesia.Engine.Util;
 using Synesthesia.Utils.Tasks;
+using SynesthesiaDev.ConfigLibrary;
+using SynesthesiaDev.ConfigLibrary.Location;
+using SynesthesiaDev.Synx.Codon;
+using SynesthesiaDev.Synx.Types;
 
 namespace Synesthesia.Demo;
 
@@ -15,10 +20,19 @@ internal static class Demo
 {
     private static DemoContainer demoContainer = null!;
 
+    public static DemoConfig CurrentConfig => CONFIG.Current;
+
+    public static readonly ConfigLib<DemoConfig, ISynxElement> CONFIG = ConfigLib.For<DemoConfig, ISynxElement>()
+        .Encoding(DemoConfig.CODEC, SynxTranscoder.INSTANCE)
+        .Location(ConfigLocation.BaseDirectory("demo.synx"))
+        .Default(DemoConfig.DEFAULT)
+        .Build();
+
     [STAThread]
     private static void Main(string[] _)
     {
         var game = new GameBuilder().Build();
+        CONFIG.Load();
 
         EngineDebugOverlay.OverlayAnchor = Anchor.TopRight;
 
@@ -120,6 +134,7 @@ internal static class Demo
         private void setDemo(DemoSceneDrawable2D? demo, Type? demoType)
         {
             demoSceneContainer.RemoveAllChildren();
+            Task.Run(() => CONFIG.Current = new DemoConfig(demoType?.ToString()));
             if (demo == null) return;
 
             lastDemoType = demoType;
@@ -145,6 +160,20 @@ internal static class Demo
                 };
 
                 demosContainer.AddChild(button);
+            }
+
+            if (CurrentConfig.LastViewedDemoClass != null)
+            {
+                try
+                {
+                    var type = Type.GetType(CurrentConfig.LastViewedDemoClass);
+                    lastDemoType = type;
+                }
+                catch (Exception exception)
+                {
+                    lastDemoType = null;
+                    Logger.Error($"Failed to get type {CurrentConfig.LastViewedDemoClass} ({exception.Message})");
+                }
             }
 
             if (lastDemoType != null)

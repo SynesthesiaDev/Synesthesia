@@ -71,8 +71,8 @@ public class DefaultToggle : BarebonesToggle
         var headColor = isChecked ? EngineBranding.NEW_BUTTON_LIGHT_BG : EngineBranding.NEW_BUTTON_DARK_BG;
         var borderColor = isChecked ? ComplexColor.Single(EngineBranding.NEW_BUTTON_LIGHT_BG) : ComplexColor.Single(EngineBranding.NEW_BUTTON_DARK_BG);
 
-        var headHover = IsHovered ? headColor.Lighten(0.2f) : headColor;
-        var borderHover = IsHovered ? borderColor.Lighten(0.2f) : borderColor;
+        var headHover = IsHovered ? headColor.Lighten(0.3f) : headColor;
+        var borderHover = IsHovered ? borderColor.Lighten(0.3f) : borderColor;
 
         head.FadeColorTo(headHover, 150, Easing.OutCubic);
         background.FadeBorderColorTo(borderHover, 150, Easing.OutCubic);
