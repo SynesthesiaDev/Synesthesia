@@ -35,7 +35,6 @@ public class DefaultTextbox : CompositeDrawable2D, IAcceptsFocus
 
     public Drawable2D OwningDrawable => this;
 
-
     private Box2D background = null!;
     private BarebonesTextbox textbox = null!;
 
@@ -70,8 +69,8 @@ public class DefaultTextbox : CompositeDrawable2D, IAcceptsFocus
                         {
                             RelativeSizeAxes = Axes.Y,
                             Size = new Vector2(1, 0),
-                        }
-                    }
+                        },
+                    },
                 ],
             },
         ];

@@ -5,6 +5,7 @@ using System.Numerics;
 using Synesthesia.Engine.Components.Two.Default;
 using Synesthesia.Engine.Graphics.Layout;
 using Synesthesia.Engine.Graphics.Two.Container;
+using Synesthesia.Engine.Util.StateManagement;
 
 namespace Synesthesia.Demo.Demos;
 
@@ -12,6 +13,8 @@ namespace Synesthesia.Demo.Demos;
 public class TextboxDemo : DemoSceneDrawable2D
 {
     private static readonly Vector2 button_size = new Vector2(440, 52);
+    private readonly State<bool> disabled = new State<bool>(false);
+    private readonly State<bool> password = new State<bool>(false);
 
     protected override void OnLoading()
     {
@@ -26,8 +29,23 @@ public class TextboxDemo : DemoSceneDrawable2D
                 [
                     new DefaultTextbox
                     {
-                        Size = button_size
-                    }
+                        Size = button_size,
+                        IsPassword = { Ref = password }
+                    },
+
+                    new LabelledToggle
+                    {
+                        Text = "Disabled",
+                        Size = button_size,
+                        Checked = { Ref = disabled },
+                    },
+                    new LabelledToggle
+                    {
+                        Text = "Password",
+                        Size = button_size,
+                        Checked = { Ref = password },
+                    },
+
                 ]
             }
         ];

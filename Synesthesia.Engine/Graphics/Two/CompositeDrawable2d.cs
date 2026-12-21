@@ -423,30 +423,34 @@ public class CompositeDrawable2D : Drawable2D
         }
     }
 
-    protected internal void UpdateCursorInputState(ICursorInputEvent e)
+    protected internal bool UpdateCursorInputState(ICursorInputEvent e)
     {
         var down = e.IsDown;
+
         for (var i = InternalChildren.Count - 1; i >= 0; i--)
         {
             var child = InternalChildren[i];
             if (!child.CanHandleInput) continue;
 
-            if (down && child is { IsMouseDown: false } && child.Contains(InputHandler.MousePosition) && child.OnMouseDown(e))
+            if (down)
             {
-                child.IsMouseDown = true;
+                if (!child.IsMouseDown && child.Contains(InputHandler.MousePosition) && child.OnMouseDown(e))
+                {
+                    child.IsMouseDown = true;
+                    return true;
+                }
             }
-
-            if (!down && child.IsMouseDown)
+            else if (child.IsMouseDown)
             {
                 child.IsMouseDown = false;
                 child.OnMouseUp(e);
             }
 
-            if (child is CompositeDrawable2D drawable2D)
-            {
-                drawable2D.UpdateCursorInputState(e);
-            }
+            if (child is CompositeDrawable2D composite && composite.UpdateCursorInputState(e))
+                return true;
         }
+
+        return false;
     }
 
     protected internal void UpdateScrollWheelState(MouseScrollInputEvent e)

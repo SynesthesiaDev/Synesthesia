@@ -13,6 +13,7 @@ using Synesthesia.Engine.Graphics.Two.Container;
 using Synesthesia.Engine.Graphics.Two.Text;
 using Synesthesia.Engine.Input;
 using Synesthesia.Engine.Input.Events;
+using Synesthesia.Engine.Logging;
 using Synesthesia.Engine.Platform.Host;
 using Synesthesia.Engine.Util;
 using Synesthesia.Engine.Util.Pooling;
@@ -124,6 +125,7 @@ public class BarebonesTextbox : CompositeDrawable2D, IAcceptsFocus
     {
         Text.OnChange(e =>
         {
+            Logger.Verbose(e.NewValue);
             Text2D.Text = IsPassword ? getMaskedText(e.NewValue) : e.NewValue;
             updateVisualState();
         });

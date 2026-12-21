@@ -28,7 +28,7 @@ public class ButtonsDemo : DemoSceneDrawable2D
                 Spacing = 15f,
                 Children =
                 [
-                   new DefaultButton
+                    new DefaultButton
                     {
                         Size = button_size,
                         Style = DefaultComponentColors.PRIMARY,
@@ -40,14 +40,15 @@ public class ButtonsDemo : DemoSceneDrawable2D
                         Style = DefaultComponentColors.SECONDARY,
                         Disabled = { Ref = disabled }
                     },
-                    new DefaultToggle
+                    new LabelledToggle
                     {
+                        Text = "Disabled",
+                        Size = button_size,
                         Checked = { Ref = disabled },
                     },
                 ]
             }
         ];
-
         base.OnLoading();
     }
 

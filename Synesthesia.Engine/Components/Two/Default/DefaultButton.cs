@@ -50,7 +50,6 @@ public class DefaultButton : DisableableDrawable2D
         }
     } = 20f;
 
-
     public DefaultComponentColors Style
     {
         get;

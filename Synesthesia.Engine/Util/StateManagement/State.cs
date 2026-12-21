@@ -46,7 +46,7 @@ public class State<T>(T defaultValue) : IState<T>
 
     public void TriggerChange()
     {
-        setValue(current);
+        ValueChanged?.Invoke(new StateChangedEvent<T>(current, current));
     }
 
     public void BindTo(State<T> other)
