@@ -22,6 +22,7 @@ public class DefaultTextbox : CompositeDrawable2D, IAcceptsFocus, ICanBeDisabled
     private static readonly ComplexColor border_inactive_color = ComplexColor.Single(EngineBranding.NEW_BUTTON_DARK_BG);
     private static readonly Color background_color = EngineBranding.NEW_DARKEST;
     private static readonly Color text_color = EngineBranding.NEW_TEXT;
+    private const float corner_radius = 20f;
 
     public bool IsFocused { get; private set; }
 
@@ -53,12 +54,12 @@ public class DefaultTextbox : CompositeDrawable2D, IAcceptsFocus, ICanBeDisabled
                 Color = background_color,
                 BorderColor = border_inactive_color,
                 BorderThickness = 2,
-                CornerRadius = 10,
+                CornerRadius = corner_radius,
             },
 
             hoverOverlay = new HoverOverlay2D
             {
-                CornerRadius = 10,
+                CornerRadius = corner_radius,
                 Strength = 0.1f,
             },
 
@@ -67,7 +68,7 @@ public class DefaultTextbox : CompositeDrawable2D, IAcceptsFocus, ICanBeDisabled
                 RelativeSizeAxes = Axes.Both,
                 Anchor = Anchor.Centre,
                 Origin = Anchor.Centre,
-                Margin = new Vector4(10),
+                Margin = new Vector4(12),
                 Children =
                 [
                     textbox = new BarebonesTextbox
@@ -89,7 +90,7 @@ public class DefaultTextbox : CompositeDrawable2D, IAcceptsFocus, ICanBeDisabled
             {
                 Active = { Ref = Disabled },
                 RelativeSizeAxes = Axes.Both,
-                CornerRadius = 10,
+                CornerRadius = corner_radius,
             },
         ];
 

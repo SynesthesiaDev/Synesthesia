@@ -14,6 +14,8 @@ namespace Synesthesia.Engine.Dependency;
 
 public static class Reflection
 {
+    #region Dependencies
+
     private static readonly ConcurrentDictionary<Type, FieldInfo[]> cache = new();
 
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
@@ -39,6 +41,10 @@ public static class Reflection
 
         return [.. result];
     }
+
+    #endregion
+
+    #region Demo utils
 
     public static List<Type> FindClassesWithAttribute<T, TAttribute>() where TAttribute : Attribute
     {
@@ -66,6 +72,10 @@ public static class Reflection
         }
     }
 
+    #endregion
+
+    #region Dispose watcher/warning
+
     public static void CheckForDisposing(object target)
     {
         var currentType = target.GetType();
@@ -90,6 +100,10 @@ public static class Reflection
             currentType = currentType.BaseType;
         }
     }
+
+    #endregion
+
+    #region Vertex Attribute setup
 
     public static unsafe void SetupVertexAttributes<T>(GL gl) where T : unmanaged
     {
@@ -130,6 +144,7 @@ public static class Reflection
         }
     }
 
+
     private static int getSizeOfAttributeType(VertexAttribPointerType type)
     {
         return type switch
@@ -140,4 +155,6 @@ public static class Reflection
             _ => sizeof(float),
         };
     }
+
+    #endregion
 }
