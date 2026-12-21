@@ -33,15 +33,15 @@ public static class Transforms
         start.A + (end.A - start.A) * progress
     ));
 
-    public static readonly Transform<ComplexColor> COMPLEX_COLOR = new ComplexColorTransform((start, end, progress) =>
+    public static readonly Transform<Gradient> COMPLEX_COLOR = new ComplexColorTransform((start, end, progress) =>
     {
         //If single color, interpolate only the top left
         if (start.HasSingleColor && end.HasSingleColor)
         {
-            return ComplexColor.Single(COLOR.Apply(start.TopLeft, end.TopLeft, progress));
+            return Gradient.Single(COLOR.Apply(start.TopLeft, end.TopLeft, progress));
         }
 
-        var complexColor = new ComplexColor
+        var complexColor = new Gradient
         {
             TopLeft = COLOR.Apply(start.TopLeft, end.TopLeft, progress),
             TopRight = COLOR.Apply(start.TopRight, end.TopRight, progress),
@@ -63,9 +63,9 @@ public static class Transforms
         public override Color Apply(Color startValue, Color endValue, float progress) => transform(startValue, endValue, progress);
     }
 
-    public class ComplexColorTransform(Func<ComplexColor, ComplexColor, float, ComplexColor> transform) : Transform<ComplexColor>
+    public class ComplexColorTransform(Func<Gradient, Gradient, float, Gradient> transform) : Transform<Gradient>
     {
-        public override ComplexColor Apply(ComplexColor startValue, ComplexColor endValue, float progress) => transform(startValue, endValue, progress);
+        public override Gradient Apply(Gradient startValue, Gradient endValue, float progress) => transform(startValue, endValue, progress);
     }
 
 

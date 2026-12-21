@@ -6,13 +6,13 @@ using Synesthesia.Engine.Util;
 
 namespace Synesthesia.Engine.Components.Two.Default;
 
-public record DefaultComponentColors(Color Background, Color Foreground, int BorderWidth, ComplexColor BorderColor, float AdditiveLayerMultiplier)
+public record DefaultComponentColors(Color Background, Color Foreground, int BorderWidth, Gradient BorderColor, float AdditiveLayerMultiplier)
 {
     public static readonly DefaultComponentColors PRIMARY = new DefaultComponentColors(
         EngineBranding.NEW_BUTTON_LIGHT_BG,
         EngineBranding.NEW_BLACK_TEXT,
         0,
-        ComplexColor.Black,
+        Gradient.Black,
         0.5f
     );
 
@@ -20,7 +20,7 @@ public record DefaultComponentColors(Color Background, Color Foreground, int Bor
         EngineBranding.NEW_BUTTON_DARK_BG,
         EngineBranding.NEW_TEXT,
         0,
-        ComplexColor.Black,
+        Gradient.Black,
         0.2f
     );
 }

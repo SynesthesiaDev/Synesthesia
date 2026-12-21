@@ -206,7 +206,7 @@ public abstract class Drawable2D : Drawable
         }
     } = null;
 
-    public ComplexColor BorderColor
+    public Gradient BorderColor
     {
         get;
         set
@@ -216,7 +216,7 @@ public abstract class Drawable2D : Drawable
             field = value;
             Invalidate(Invalidation.DrawNode);
         }
-    } = ComplexColor.Black;
+    } = Gradient.Black;
 
     public int BorderThickness
     {
@@ -564,7 +564,7 @@ public abstract class Drawable2D : Drawable
         return TransformTo(nameof(Alpha), startAlpha, endAlpha, duration, easing, Transforms.FLOAT, a => Alpha = a);
     }
 
-    public Animation<ComplexColor> FadeBorderColorTo(ComplexColor newColor, long duration, Easing easing)
+    public Animation<Gradient> FadeBorderColorTo(Gradient newColor, long duration, Easing easing)
     {
         return TransformTo(nameof(BorderColor), BorderColor, newColor, duration, easing, Transforms.COMPLEX_COLOR, color => BorderColor = color);
     }

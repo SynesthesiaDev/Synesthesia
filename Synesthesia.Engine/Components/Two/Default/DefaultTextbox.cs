@@ -18,8 +18,8 @@ namespace Synesthesia.Engine.Components.Two.Default;
 
 public class DefaultTextbox : CompositeDrawable2D, IAcceptsFocus, ICanBeDisabled
 {
-    private static readonly ComplexColor border_active_color = ComplexColor.Single(EngineBranding.LIGHT_BLUE);
-    private static readonly ComplexColor border_inactive_color = ComplexColor.Single(EngineBranding.NEW_BUTTON_DARK_BG);
+    private static readonly Gradient border_active_color = Gradient.Single(EngineBranding.LIGHT_BLUE);
+    private static readonly Gradient border_inactive_color = Gradient.Single(EngineBranding.NEW_BUTTON_DARK_BG);
     private static readonly Color background_color = EngineBranding.NEW_DARKEST;
     private static readonly Color text_color = EngineBranding.NEW_TEXT;
     private const float corner_radius = 20f;

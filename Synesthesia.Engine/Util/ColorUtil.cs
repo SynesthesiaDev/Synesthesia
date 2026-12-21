@@ -13,7 +13,7 @@ public static class ColorUtil
         return hovered ? condColor.Lighten(lightenFactor) : condColor;
     }
 
-    public static ComplexColor FromComponentState(bool condition, bool hovered, ComplexColor trueColor, ComplexColor falseColor, float lightenFactor)
+    public static Gradient FromComponentState(bool condition, bool hovered, Gradient trueColor, Gradient falseColor, float lightenFactor)
     {
         var condColor = condition ? trueColor : falseColor;
         return hovered ? condColor.Lighten(lightenFactor) : condColor;

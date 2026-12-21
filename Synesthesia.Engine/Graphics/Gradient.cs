@@ -8,7 +8,7 @@ using System.Runtime.InteropServices;
 namespace Synesthesia.Engine.Graphics;
 
 [StructLayout(LayoutKind.Sequential)]
-public struct ComplexColor : IEquatable<ComplexColor>
+public struct Gradient : IEquatable<Gradient>
 {
     public Color TopLeft;
     public Color BottomLeft;
@@ -35,38 +35,38 @@ public struct ComplexColor : IEquatable<ComplexColor>
         );
     }
 
-    public static ComplexColor Single(Color color)
+    public static Gradient Single(Color color)
     {
-        var complexColor = new ComplexColor();
+        var complexColor = new Gradient();
         complexColor.TopLeft = complexColor.BottomLeft = complexColor.TopRight = complexColor.BottomRight = color;
         complexColor.HasSingleColor = true;
         return complexColor;
     }
 
-    public static ComplexColor GradientHorizontal(Color left, Color right)
+    public static Gradient GradientHorizontal(Color left, Color right)
     {
-        var complexColor = new ComplexColor();
+        var complexColor = new Gradient();
         complexColor.TopLeft = complexColor.BottomLeft = left;
         complexColor.TopRight = complexColor.BottomRight = right;
         complexColor.HasSingleColor = false;
         return complexColor;
     }
 
-    public static ComplexColor GradientVertical(Color top, Color bottom)
+    public static Gradient GradientVertical(Color top, Color bottom)
     {
-        var result = new ComplexColor();
+        var result = new Gradient();
         result.TopLeft = result.TopRight = top;
         result.BottomLeft = result.BottomRight = bottom;
         result.HasSingleColor = false;
         return result;
     }
 
-    public ComplexColor Multiply(float scalar)
+    public Gradient Multiply(float scalar)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(scalar);
-        if (HasSingleColor) return ComplexColor.Single(TopLeft.Multiply(scalar));
+        if (HasSingleColor) return Gradient.Single(TopLeft.Multiply(scalar));
 
-        return new ComplexColor()
+        return new Gradient()
         {
             TopLeft = TopLeft.Multiply(scalar),
             TopRight = TopRight.Multiply(scalar),
@@ -79,17 +79,17 @@ public struct ComplexColor : IEquatable<ComplexColor>
     /// Returns a lightened version of the color.
     /// </summary>
     /// <param name="amount">Decimal light addition</param>
-    public ComplexColor Lighten(float amount) => Multiply(1 + amount);
+    public Gradient Lighten(float amount) => Multiply(1 + amount);
 
     /// <summary>
     /// Returns a darkened version of the color.
     /// </summary>
     /// <param name="amount">Percentage light reduction</param>
-    public ComplexColor Darken(float amount) => Multiply(1 / (1 + amount));
+    public Gradient Darken(float amount) => Multiply(1 / (1 + amount));
 
-    public static ComplexColor Custom(Color topLeft, Color topRight, Color bottomLeft, Color bottomRight)
+    public static Gradient Custom(Color topLeft, Color topRight, Color bottomLeft, Color bottomRight)
     {
-        var result = new ComplexColor
+        var result = new Gradient
         {
             TopLeft = topLeft,
             TopRight = topRight,
@@ -110,10 +110,10 @@ public struct ComplexColor : IEquatable<ComplexColor>
         return Color.FromVector(Vector4.Lerp(top, bottom, interpolation.Y));
     }
 
-    public static bool operator ==(ComplexColor left, ComplexColor right) => left.Equals(right);
-    public static bool operator !=(ComplexColor left, ComplexColor right) => !left.Equals(right);
+    public static bool operator ==(Gradient left, Gradient right) => left.Equals(right);
+    public static bool operator !=(Gradient left, Gradient right) => !left.Equals(right);
 
-    public readonly bool Equals(ComplexColor other)
+    public readonly bool Equals(Gradient other)
     {
         if (HasSingleColor != other.HasSingleColor) return false;
 
@@ -127,7 +127,7 @@ public struct ComplexColor : IEquatable<ComplexColor>
     }
 
 
-    public override readonly bool Equals(object? obj) => obj is ComplexColor color && Equals(color);
+    public override readonly bool Equals(object? obj) => obj is Gradient color && Equals(color);
 
     public override readonly int GetHashCode()
     {
@@ -143,7 +143,7 @@ public struct ComplexColor : IEquatable<ComplexColor>
         }
     }
 
-    public static readonly ComplexColor Black = Single(Color.Black);
-    public static readonly ComplexColor White = Single(Color.White);
-    public static readonly ComplexColor Transparent = Single(Color.Transparent);
+    public static readonly Gradient Black = Single(Color.Black);
+    public static readonly Gradient White = Single(Color.White);
+    public static readonly Gradient Transparent = Single(Color.Transparent);
 }

@@ -34,7 +34,7 @@ public class DefaultToggle : BarebonesToggle
                         Color = EngineBranding.NEW_DARKEST,
                         BorderThickness = 2,
                         CornerRadius = 999,
-                        BorderColor = Checked.Value ? ComplexColor.Single(EngineBranding.NEW_BUTTON_LIGHT_BG) : ComplexColor.Single(EngineBranding.NEW_BUTTON_DARK_BG),
+                        BorderColor = Checked.Value ? Gradient.Single(EngineBranding.NEW_BUTTON_LIGHT_BG) : Gradient.Single(EngineBranding.NEW_BUTTON_DARK_BG),
                     },
                     head = new Box2D
                     {
@@ -69,7 +69,7 @@ public class DefaultToggle : BarebonesToggle
         head.MoveXTo(getHeadPosition(isChecked), 150, Easing.OutBack);
 
         var headColor = isChecked ? EngineBranding.NEW_BUTTON_LIGHT_BG : EngineBranding.NEW_BUTTON_DARK_BG;
-        var borderColor = isChecked ? ComplexColor.Single(EngineBranding.NEW_BUTTON_LIGHT_BG) : ComplexColor.Single(EngineBranding.NEW_BUTTON_DARK_BG);
+        var borderColor = isChecked ? Gradient.Single(EngineBranding.NEW_BUTTON_LIGHT_BG) : Gradient.Single(EngineBranding.NEW_BUTTON_DARK_BG);
 
         var headHover = IsHovered ? headColor.Lighten(0.3f) : headColor;
         var borderHover = IsHovered ? borderColor.Lighten(0.3f) : borderColor;
