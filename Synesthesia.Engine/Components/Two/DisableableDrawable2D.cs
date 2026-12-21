@@ -22,7 +22,7 @@ public class DisableableDrawable2D : CompositeDrawable2D
         {
             RelativeSizeAxes = Axes.Both,
             Color = Color.Black.WithOpacity(0.5f),
-            BlendMode = BlendMode.Additive,
+            BlendMode = BlendMode.Multiply,
             Alpha = Disabled.Value ? 1f : 0f,
         };
 
@@ -32,7 +32,10 @@ public class DisableableDrawable2D : CompositeDrawable2D
 
     protected override void LoadComplete()
     {
-        Disabled.OnChange(e => disabledOverlay.FadeTo(e.NewValue ? 1f : 0f, transform_length, Easing.OutCubic));
+        Disabled.OnChange(e =>
+        {
+            disabledOverlay.FadeTo(e.NewValue ? 1f : 0f, transform_length, Easing.OutCubic);
+        });
         base.LoadComplete();
     }
 

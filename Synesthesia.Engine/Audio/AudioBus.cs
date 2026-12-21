@@ -3,13 +3,14 @@
 
 using ManagedBass;
 using ManagedBass.Mix;
+using Synesthesia.Engine.Util;
 using Synesthesia.Engine.Util.Statistics;
 
 namespace Synesthesia.Engine.Audio;
 
-public class AudioBus : BassAudioHandler, IHasAudioHandle
+public class AudioBus : BassAudioHandler, IHasAudioHandle, IDisposableState
 {
-    protected internal bool IsDisposed { get; private set; }
+    public bool IsDisposed { get; private set; }
 
     private readonly List<AudioMixer> mixers = [];
 

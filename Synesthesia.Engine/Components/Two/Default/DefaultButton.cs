@@ -2,27 +2,28 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using Synesthesia.Engine.Animations.Easings;
-using Synesthesia.Engine.Graphics;
 using Synesthesia.Engine.Graphics.Layout;
 using Synesthesia.Engine.Graphics.Two;
 using Synesthesia.Engine.Graphics.Two.Container;
 using Synesthesia.Engine.Graphics.Two.Text;
 using Synesthesia.Engine.Input;
 using Synesthesia.Engine.Input.Events;
+using Synesthesia.Engine.Util.StateManagement;
 
 namespace Synesthesia.Engine.Components.Two.Default;
 
-public class DefaultButton : DisableableDrawable2D
+public class DefaultButton : CompositeDrawable2D, ICanBeDisabled
 {
-    private const long transform_length = 150;
+    private const float corner_radius = 20f;
 
     private Box2D background = null!;
     private Container2D container = null!;
     private Text2D text2D = null!;
-
-    private Box2D hoverOverlay = null!;
+    private ColorOverlay2D hoverOverlay = null!;
+    private ColorOverlay2D disableOverlay = null!;
 
     public Action? OnClick { get; set; }
+    public State<bool> Disabled { get; } = new State<bool>(false);
 
     public string Text
     {
@@ -69,13 +70,13 @@ public class DefaultButton : DisableableDrawable2D
 
     protected internal override bool OnHover(IPositionalInputEvent e)
     {
-        hoverOverlay.FadeTo(0.7f * Style.AdditiveLayerMultiplier, transform_length, Easing.OutCubic);
+        hoverOverlay.In();
         return true;
     }
 
     protected internal override void OnHoverLost(IPositionalInputEvent e)
     {
-        hoverOverlay.FadeTo(0f, transform_length, Easing.InCubic);
+        hoverOverlay.Out();
     }
 
     protected internal override bool OnMouseDown(ICursorInputEvent e)
@@ -107,18 +108,17 @@ public class DefaultButton : DisableableDrawable2D
                     {
                         RelativeSizeAxes = Axes.Both,
                         Color = Style.Background,
-                        CornerRadius = 20,
+                        CornerRadius = corner_radius,
                         BorderThickness = Style.BorderWidth,
                         BorderColor = Style.BorderColor,
                     },
-                    hoverOverlay = new Box2D
+
+                    hoverOverlay = new HoverOverlay2D
                     {
-                        RelativeSizeAxes = Axes.Both,
-                        Color = Color.White.WithOpacity(0.2f),
-                        BlendMode = BlendMode.Additive,
-                        CornerRadius = 20,
-                        Alpha = 0f,
+                        CornerRadius = corner_radius,
+                        Strength = Style.AdditiveLayerMultiplier,
                     },
+
                     text2D = new Text2D
                     {
                         Anchor = Anchor.Centre,
@@ -127,8 +127,14 @@ public class DefaultButton : DisableableDrawable2D
                         Color = Style.Foreground,
                         FontSize = FontSize,
                     },
+
+                    disableOverlay = new DisableOverlay2D
+                    {
+                        CornerRadius = corner_radius,
+                        Active = { Ref = Disabled },
+                    },
                 ],
-            }
+            },
         ];
 
         base.OnLoading();

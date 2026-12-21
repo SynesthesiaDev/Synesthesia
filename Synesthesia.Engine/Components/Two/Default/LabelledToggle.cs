@@ -67,4 +67,10 @@ public class LabelledToggle : DisableableDrawable2D
         if (Disabled.Value) return;
         base.OnMouseUp(e);
     }
+
+    protected override void Dispose(bool isDisposing)
+    {
+        Checked.Dispose();
+        base.Dispose(isDisposing);
+    }
 }

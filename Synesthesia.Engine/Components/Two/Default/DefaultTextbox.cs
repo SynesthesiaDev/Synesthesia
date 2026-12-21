@@ -16,15 +16,19 @@ using Synesthesia.Utils.Events;
 
 namespace Synesthesia.Engine.Components.Two.Default;
 
-public class DefaultTextbox : CompositeDrawable2D, IAcceptsFocus
+public class DefaultTextbox : CompositeDrawable2D, IAcceptsFocus, ICanBeDisabled
 {
     private static readonly ComplexColor border_active_color = ComplexColor.Single(EngineBranding.LIGHT_BLUE);
     private static readonly ComplexColor border_inactive_color = ComplexColor.Single(EngineBranding.NEW_BUTTON_DARK_BG);
+    private static readonly Color background_color = EngineBranding.NEW_DARKEST;
+    private static readonly Color text_color = EngineBranding.NEW_TEXT;
 
     public bool IsFocused { get; private set; }
 
     public readonly State<bool> IsPassword = new State<bool>(defaultValue: false);
-    public int MaxLenght { get; init; }
+    public State<bool> Disabled { get; } = new State<bool>(false);
+
+    public int MaxLength { get; init; }
     public Func<string, bool>? Filter { get; init; }
 
     public EventDispatcher<string> OnCommit => textbox.OnCommit;
@@ -37,6 +41,7 @@ public class DefaultTextbox : CompositeDrawable2D, IAcceptsFocus
 
     private Box2D background = null!;
     private BarebonesTextbox textbox = null!;
+    private HoverOverlay2D hoverOverlay = null!;
 
     protected override void OnLoading()
     {
@@ -45,11 +50,18 @@ public class DefaultTextbox : CompositeDrawable2D, IAcceptsFocus
             background = new Box2D
             {
                 RelativeSizeAxes = Axes.Both,
-                Color = EngineBranding.NEW_DARKEST,
-                BorderColor = ComplexColor.Single(EngineBranding.NEW_BUTTON_DARK_BG),
+                Color = background_color,
+                BorderColor = border_inactive_color,
                 BorderThickness = 2,
                 CornerRadius = 10,
             },
+
+            hoverOverlay = new HoverOverlay2D
+            {
+                CornerRadius = 10,
+                Strength = 0.1f,
+            },
+
             new Container2D
             {
                 RelativeSizeAxes = Axes.Both,
@@ -61,8 +73,8 @@ public class DefaultTextbox : CompositeDrawable2D, IAcceptsFocus
                     textbox = new BarebonesTextbox
                     {
                         RelativeSizeAxes = Axes.Both,
-                        TextColor = EngineBranding.NEW_TEXT,
-                        MaxLenght = MaxLenght,
+                        TextColor = text_color,
+                        MaxLength = MaxLength,
                         Filter = Filter,
                         IsPassword = IsPassword.Value,
                         Caret = () => new BarebonesTextboxCaret
@@ -73,62 +85,75 @@ public class DefaultTextbox : CompositeDrawable2D, IAcceptsFocus
                     },
                 ],
             },
+            new DisableOverlay2D
+            {
+                Active = { Ref = Disabled },
+                RelativeSizeAxes = Axes.Both,
+                CornerRadius = 10,
+            },
         ];
+
+        base.OnLoading();
     }
 
     protected override void LoadComplete()
     {
         IsPassword.OnChange(e => textbox.IsPassword = e.NewValue);
+        base.LoadComplete();
     }
 
-    private void updateVisualState()
+    private void updateBorderColor()
     {
-        var backgroundColor = ColorUtil.FromComponentState(IsHovered, EngineBranding.NEW_DARKEST, 0.2f);
-        var borderColor = ColorUtil.FromComponentState(IsFocused, IsHovered, border_active_color, border_inactive_color, 0.2f);
+        background.FadeBorderColorTo(IsFocused ? border_active_color : border_inactive_color, 150, Easing.OutCubic);
+    }
 
-        background.FadeColorTo(backgroundColor, 150, Easing.OutCubic);
-        background.FadeBorderColorTo(borderColor, 150, Easing.OutCubic);
+    protected internal override bool OnKeyDown(KeyboardInputEvent e)
+    {
+        return Disabled.Value || base.OnKeyDown(e);
     }
 
     protected internal override bool OnMouseDown(ICursorInputEvent e)
     {
+        if (Disabled.Value) return true;
         InputHandler.FocusedDrawable = this;
         return true;
     }
 
     protected internal override bool OnHover(IPositionalInputEvent e)
     {
-        IsHovered = true;
-        updateVisualState();
+        hoverOverlay.In();
         return true;
     }
 
     protected internal override void OnHoverLost(IPositionalInputEvent e)
     {
-        IsHovered = false;
-        updateVisualState();
+        hoverOverlay.Out();
     }
 
     public void OnFocusGained()
     {
         IsFocused = true;
         textbox.OnFocusGained();
-        updateVisualState();
+        updateBorderColor();
     }
 
     public void OnFocusLost()
     {
         IsFocused = false;
         textbox.OnFocusLost();
-        updateVisualState();
+        updateBorderColor();
     }
 
-    public void OnTextTyped(string text) => textbox.OnTextTyped(text);
-
+    public void OnTextTyped(string text)
+    {
+        if (Disabled.Value) return;
+        textbox.OnTextTyped(text);
+    }
 
     protected override void Dispose(bool isDisposing)
     {
         IsPassword.Dispose();
+        Disabled.Dispose();
         base.Dispose(isDisposing);
     }
 }

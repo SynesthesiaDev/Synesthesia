@@ -4,9 +4,11 @@
 using System.Numerics;
 using Synesthesia.Engine.Animations;
 using Synesthesia.Engine.Animations.Easings;
+using Synesthesia.Engine.Dependency;
 using Synesthesia.Engine.Graphics.Layout;
 using Synesthesia.Engine.Input.ActionBindings;
 using Synesthesia.Engine.Input.Events;
+using Synesthesia.Engine.Platform.Render;
 using Synesthesia.Engine.Timing;
 using Synesthesia.Engine.Util;
 using Synesthesia.Engine.Util.Statistics;
@@ -17,6 +19,9 @@ namespace Synesthesia.Engine.Graphics.Two;
 public abstract class Drawable2D : Drawable
 {
     private Invalidation invalidatedFlags = Invalidation.All;
+
+    [Injected]
+    private GraphicsDevice graphicsDevice = null!;
 
     public float X
     {
@@ -353,7 +358,11 @@ public abstract class Drawable2D : Drawable
         if (!Visible || InheritedAlpha <= 0.001f || !IsLoaded) return;
 
         updateDrawMatrix();
+
+        var blending = BlendMode != BlendMode.Alpha;
+        if (blending) graphicsDevice.BeginBlendMode(BlendMode);
         OnDraw2d();
+        if(blending) graphicsDevice.EndBlendMode();
     }
 
     private void updateDrawMatrix()

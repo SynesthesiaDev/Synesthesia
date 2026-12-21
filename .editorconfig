@@ -222,6 +222,9 @@ dotnet_diagnostic.HLQ003.severity = silent
 
 dotnet_diagnostic.MA0051.severity = silent
 
+
+dotnet_diagnostic.MA0003.severity = silent
+
 [*.{yaml,yml}]
 insert_final_newline = true
 indent_style = space

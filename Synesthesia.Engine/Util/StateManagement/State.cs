@@ -13,7 +13,9 @@ public class State<T>(T defaultValue) : IState<T>
     public T Default { get; } = defaultValue;
     public event Action<StateChangedEvent<T>>? ValueChanged;
 
-    public bool IsDisposed { get; set; }
+    public bool IsDisposed { get; private set; }
+
+    public override string ToString() => $"State<{typeof(T).Name}>(Default={Default}, Value={Value}, Peers={peers?.Count}, IsDisposed={IsDisposed})";
 
     public T Value
     {
@@ -99,4 +101,5 @@ public class State<T>(T defaultValue) : IState<T>
         ValueChanged = null;
         IsDisposed = true;
     }
+
 }

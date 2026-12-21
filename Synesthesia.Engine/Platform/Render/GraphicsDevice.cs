@@ -124,7 +124,7 @@ public class GraphicsDevice
     public void BindShader(Shader shader)
     {
         ThreadSafety.AssertRunningOnRenderThread();
-        if(!shader.IsUploaded) shader.Upload(this);
+        if (!shader.IsUploaded) shader.Upload(this);
 
         if (CurrentShader == shader) return;
 
@@ -177,7 +177,7 @@ public class GraphicsDevice
     public void BindMaterial(Material? material)
     {
         material ??= DefaultMaterial;
-        if(!material.UniformLocationsCached) material.CacheUniformLocations();
+        if (!material.UniformLocationsCached) material.CacheUniformLocations();
         material.Bind(this);
     }
 
@@ -362,5 +362,82 @@ public class GraphicsDevice
         OpenGL.StencilOp(StencilOp.Keep, StencilOp.Keep, StencilOp.Decr);
 
         BindShader(BuiltInShaders.StencilShader2D);
+    }
+
+    private readonly Stack<BlendMode> blendModeStack = new();
+    public BlendMode CurrentBlendMode { get; private set; } = BlendMode.Alpha;
+
+    public void BeginBlendMode(BlendMode blendMode)
+    {
+        blendModeStack.Push(blendMode);
+
+        if (blendMode == CurrentBlendMode) return;
+        FlushAllVertexBuffers();
+        applyBlendMode(blendMode);
+    }
+
+    public void EndBlendMode()
+    {
+        var previous = blendModeStack.Pop();
+        if (previous == CurrentBlendMode) return;
+
+        FlushAllVertexBuffers();
+        applyBlendMode(previous);
+    }
+
+    private void applyBlendMode(BlendMode mode)
+    {
+        var gl = OpenGL;
+
+        switch (mode)
+        {
+            case BlendMode.None:
+                // dstRGBA = srcRGBA
+                gl.BlendFuncSeparate(BlendingFactor.One, BlendingFactor.Zero,
+                    BlendingFactor.One, BlendingFactor.Zero);
+                break;
+
+            case BlendMode.Alpha:
+                // dstRGB = src*srcA + dst*(1-srcA), dstA = srcA + dstA*(1-srcA)
+                gl.BlendFuncSeparate(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha,
+                    BlendingFactor.One, BlendingFactor.OneMinusSrcAlpha);
+                break;
+
+            case BlendMode.Additive:
+                // dstRGB = src*srcA + dst, dstA = dstA
+                gl.BlendFuncSeparate(BlendingFactor.SrcAlpha, BlendingFactor.One,
+                    BlendingFactor.Zero, BlendingFactor.One);
+                break;
+
+            case BlendMode.Mod:
+                // dstRGB = src*dst, dstA = dstA
+                gl.BlendFuncSeparate(BlendingFactor.DstColor, BlendingFactor.Zero,
+                    BlendingFactor.Zero, BlendingFactor.One);
+                break;
+
+            case BlendMode.Multiply:
+                // dstRGB = src*dst + dst*(1-srcA), dstA = dstA
+                gl.BlendFuncSeparate(BlendingFactor.DstColor, BlendingFactor.OneMinusSrcAlpha,
+                    BlendingFactor.Zero, BlendingFactor.One);
+                break;
+
+            case BlendMode.BlendPremultiplied:
+                // dstRGBA = src + dst*(1-srcA)
+                gl.BlendFuncSeparate(BlendingFactor.One, BlendingFactor.OneMinusSrcAlpha,
+                    BlendingFactor.One, BlendingFactor.OneMinusSrcAlpha);
+                break;
+
+            case BlendMode.AddPremultiplied:
+                // dstRGB = src + dst, dstA = dstA
+                gl.BlendFuncSeparate(BlendingFactor.One, BlendingFactor.One,
+                    BlendingFactor.Zero, BlendingFactor.One);
+                break;
+
+            case BlendMode.Invalid:
+            default:
+                throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unsupported blend mode");
+        }
+
+        CurrentBlendMode = mode;
     }
 }

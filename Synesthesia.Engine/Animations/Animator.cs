@@ -2,12 +2,13 @@ using Synesthesia.Engine.Timing;
 using Synesthesia.Engine.Util.Statistics;
 using Synesthesia.Utils.Extensions;
 using System.Runtime.InteropServices;
+using Synesthesia.Engine.Util;
 
 namespace Synesthesia.Engine.Animations;
 
-public class Animator : IDisposable
+public class Animator : IDisposable, IDisposableState
 {
-    protected internal bool IsDisposed { get; private set; }
+    public bool IsDisposed { get; private set; }
 
     private readonly Lock animationLock = new();
 

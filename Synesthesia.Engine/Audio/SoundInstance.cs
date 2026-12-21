@@ -3,13 +3,14 @@
 
 using ManagedBass;
 using ManagedBass.Mix;
+using Synesthesia.Engine.Util;
 using Synesthesia.Engine.Util.Statistics;
 
 namespace Synesthesia.Engine.Audio;
 
-public class SoundInstance : IPlaybackAudioControl
+public class SoundInstance : IPlaybackAudioControl, IDisposableState
 {
-    protected internal bool IsDisposed { get; private set; }
+    public bool IsDisposed { get; private set; }
 
     public float Progress
     {

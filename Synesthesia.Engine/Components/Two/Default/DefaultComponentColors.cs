@@ -13,7 +13,7 @@ public record DefaultComponentColors(Color Background, Color Foreground, int Bor
         EngineBranding.NEW_BLACK_TEXT,
         0,
         ComplexColor.Black,
-        1f
+        0.5f
     );
 
     public static readonly DefaultComponentColors SECONDARY = new DefaultComponentColors(
@@ -21,6 +21,6 @@ public record DefaultComponentColors(Color Background, Color Foreground, int Bor
         EngineBranding.NEW_TEXT,
         0,
         ComplexColor.Black,
-        0.8f
+        0.2f
     );
 }

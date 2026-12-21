@@ -3,7 +3,7 @@
 
 namespace Synesthesia.Engine.Util.StateManagement;
 
-public interface IState<T> : IDisposable
+public interface IState<T> : IDisposable, IDisposableState
 {
     T Value { get; }
     T Default { get; }

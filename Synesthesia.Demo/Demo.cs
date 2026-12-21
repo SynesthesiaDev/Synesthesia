@@ -134,6 +134,11 @@ internal static class Demo
         private void setDemo(DemoSceneDrawable2D? demo, Type? demoType)
         {
             demoSceneContainer.RemoveAllChildren();
+            // demoSceneContainer.AddChild(new Box2D()
+            // {
+            //     RelativeSizeAxes = Axes.Both,
+            //     Color = Color.Red,
+            // });
             Task.Run(() => CONFIG.Current = new DemoConfig(demoType?.ToString()));
             if (demo == null) return;
 

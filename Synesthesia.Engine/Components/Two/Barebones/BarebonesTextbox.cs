@@ -13,7 +13,6 @@ using Synesthesia.Engine.Graphics.Two.Container;
 using Synesthesia.Engine.Graphics.Two.Text;
 using Synesthesia.Engine.Input;
 using Synesthesia.Engine.Input.Events;
-using Synesthesia.Engine.Logging;
 using Synesthesia.Engine.Platform.Host;
 using Synesthesia.Engine.Util;
 using Synesthesia.Engine.Util.Pooling;
@@ -50,7 +49,7 @@ public class BarebonesTextbox : CompositeDrawable2D, IAcceptsFocus
 
     private int selectionHigh => Math.Max(selectionStart, caretPosition);
 
-    public int MaxLenght { get; init; }
+    public int MaxLength { get; init; }
 
     public Func<string, bool>? Filter { get; init; }
 
@@ -125,7 +124,6 @@ public class BarebonesTextbox : CompositeDrawable2D, IAcceptsFocus
     {
         Text.OnChange(e =>
         {
-            Logger.Verbose(e.NewValue);
             Text2D.Text = IsPassword ? getMaskedText(e.NewValue) : e.NewValue;
             updateVisualState();
         });
@@ -173,9 +171,9 @@ public class BarebonesTextbox : CompositeDrawable2D, IAcceptsFocus
 
         if (Filter != null && !Filter(text)) return;
 
-        if (MaxLenght > 0 && Text.Value.Length + text.Length > MaxLenght)
+        if (MaxLength > 0 && Text.Value.Length + text.Length > MaxLength)
         {
-            var allowed = MaxLenght - Text.Value.Length;
+            var allowed = MaxLength - Text.Value.Length;
             if (allowed <= 0) return;
             text = text[..allowed];
         }

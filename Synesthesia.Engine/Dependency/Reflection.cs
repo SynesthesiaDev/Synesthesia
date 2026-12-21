@@ -1,46 +1,43 @@
 // Copyright (c) 2026 SynesthesiaDev <synesthesiadev@proton.me>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+using System.Collections.Concurrent;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
-using Synesthesia.Engine.Animations;
 using Synesthesia.Engine.Graphics;
 using Synesthesia.Engine.Logging;
-using Synesthesia.Engine.Util.StateManagement;
-using Synesthesia.Utils.Events;
+using Synesthesia.Engine.Util;
 
 namespace Synesthesia.Engine.Dependency;
 
 public static class Reflection
 {
-    private static readonly Type[] disposing_warning_targets =
-    [
-        typeof(IState<object>),
-        typeof(EventDispatcher<object>),
-        typeof(Animator)
-    ];
+    private static readonly ConcurrentDictionary<Type, FieldInfo[]> cache = new();
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public static void ResolveDependencies(object target)
     {
-        var type = target.GetType();
-        var currentType = type;
+        var fields = cache.GetOrAdd(target.GetType(), static t => findInjectedFields(t));
 
-        while (currentType != null && currentType != typeof(object))
-        {
-            var fields = currentType.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly);
+        foreach (var field in fields)
+            field.SetValue(target, DependencyContainer.Get(field.FieldType));
+    }
 
-            foreach (var field in fields)
-            {
-                if (field.GetCustomAttribute<Injected>() == null)
-                    continue;
+    // ReSharper disable once LoopCanBeConvertedToQuery
+    private static FieldInfo[] findInjectedFields(Type type)
+    {
+        const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic |
+                                   BindingFlags.Instance | BindingFlags.DeclaredOnly;
 
-                var service = DependencyContainer.Get(field.FieldType);
-                field.SetValue(target, service);
-            }
+        var result = new List<FieldInfo>();
+        for (var t = type; t != null && t != typeof(object); t = t.BaseType)
+            foreach (var field in t.GetFields(flags))
+                if (Attribute.IsDefined(field, typeof(Injected)))
+                    result.Add(field);
 
-            currentType = currentType.BaseType;
-        }
+        return [.. result];
     }
 
     public static List<Type> FindClassesWithAttribute<T, TAttribute>() where TAttribute : Attribute
@@ -76,22 +73,17 @@ public static class Reflection
         while (currentType != null && currentType != typeof(object))
         {
             var fields = currentType.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly)
-                .Where(f => !Attribute.IsDefined(f, typeof(ExternalOwnershipAttribute)))
-                .Where(f => disposing_warning_targets.Any(interfaceType => interfaceType.IsAssignableFrom(f.FieldType)));
+                .Where(f =>
+                    !f.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false) &&
+                    typeof(IDisposableState).IsAssignableFrom(f.FieldType));
 
             foreach (var field in fields)
             {
-                var value = field.GetValue(target);
-
-                switch (value)
+                if (field.GetValue(target) is IDisposableState { IsDisposed: false })
                 {
-                    //TODO port to state
-                    // case IBindable { IsDisposed: false }:
-                    //     Logger.Warning($"Bindable {field.Name} (declared in {currentType.Name}) has not been disposed!", Logger.Runtime);
-                    //     break;
-                    case Animator { IsDisposed: false }:
-                        Logger.Warning($"Animator {field.Name} (declared in {currentType.Name}) has not been disposed!", Logger.Runtime);
-                        break;
+                    Logger.Warning(
+                        $"{StringUtil.FormatTypeName(field.FieldType)} {field.Name} (declared in {currentType.Name}) has not been disposed!",
+                        Logger.Runtime);
                 }
             }
 

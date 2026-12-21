@@ -30,9 +30,10 @@ public class TextboxDemo : DemoSceneDrawable2D
                     new DefaultTextbox
                     {
                         Size = button_size,
-                        IsPassword = { Ref = password }
+                        IsPassword = { Ref = password },
+                        MaxLength = 10,
+                        Disabled = { Ref = disabled }
                     },
-
                     new LabelledToggle
                     {
                         Text = "Disabled",
@@ -45,11 +46,17 @@ public class TextboxDemo : DemoSceneDrawable2D
                         Size = button_size,
                         Checked = { Ref = password },
                     },
-
                 ]
             }
         ];
 
         base.OnLoading();
+    }
+
+    protected override void Dispose(bool isDisposing)
+    {
+        password.Dispose();
+        disabled.Dispose();
+        base.Dispose(isDisposing);
     }
 }
