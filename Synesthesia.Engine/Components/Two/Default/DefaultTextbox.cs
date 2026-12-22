@@ -29,7 +29,16 @@ public class DefaultTextbox : CompositeDrawable2D, IAcceptsFocus, ICanBeDisabled
     public readonly State<bool> IsPassword = new State<bool>(defaultValue: false);
     public State<bool> Disabled { get; } = new State<bool>(false);
 
-    public int MaxLength { get; init; }
+    public int MaxLength
+    {
+        get;
+        set
+        {
+            field = value;
+            if (IsLoaded) textbox.MaxLength = value;
+        }
+    }
+
     public Func<string, bool>? Filter { get; init; }
 
     public EventDispatcher<string> OnCommit => textbox.OnCommit;

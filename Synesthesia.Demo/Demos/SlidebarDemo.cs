@@ -10,7 +10,7 @@ using Synesthesia.Engine.Util.StateManagement;
 namespace Synesthesia.Demo.Demos;
 
 [DemoSceneConstructor]
-public class SliderDemo : DemoSceneDrawable2D
+public class SlidebarDemo : DemoSceneDrawable2D
 {
     private static readonly Vector2 slidebar_size = new Vector2(440, 26);
 
@@ -31,6 +31,7 @@ public class SliderDemo : DemoSceneDrawable2D
                     new DefaultSlidebar
                     {
                         Size = slidebar_size,
+                        Disabled = { Ref = disabled }
                     },
                     new LabelledToggle
                     {

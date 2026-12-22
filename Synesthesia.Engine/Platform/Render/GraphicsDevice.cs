@@ -69,6 +69,7 @@ public class GraphicsDevice
         Renderer3D = new Renderer3D(this);
 
         PushViewport();
+        OpenGL.Enable(EnableCap.Blend);
 
         var version = OpenGL.GetStringS(GLEnum.Version);
         var shadingLanguageVersion = OpenGL.GetStringS(GLEnum.ShadingLanguageVersion);
@@ -373,7 +374,7 @@ public class GraphicsDevice
 
     public void BeginBlendMode(BlendMode blendMode)
     {
-        blendModeStack.Push(blendMode);
+        blendModeStack.Push(CurrentBlendMode);
 
         if (blendMode == CurrentBlendMode) return;
         FlushAllVertexBuffers();

@@ -11,7 +11,7 @@ public class HoverOverlay2D : ColorOverlay2D
     protected override void OnLoading()
     {
         RelativeSizeAxes = Axes.Both;
-        BlendMode = BlendMode.Additive;
+        BlendMode = BlendMode.Alpha;
         Color = Color.White;
         base.OnLoading();
     }

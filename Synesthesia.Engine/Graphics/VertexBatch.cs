@@ -95,8 +95,8 @@ public class VertexBatch<T> : IDisposable where T : unmanaged, IVertex
         DrawStatistics.Increment(DrawStatistics.Type.VertexBatchFlushes);
         gl.BindBuffer(BufferTargetARB.ArrayBuffer, vbo);
 
-        gl.Enable(EnableCap.Blend);
-        gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
+        // gl.Enable(EnableCap.Blend);
+        // gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
 
         unsafe
         {
@@ -112,7 +112,7 @@ public class VertexBatch<T> : IDisposable where T : unmanaged, IVertex
             vertexIndex = 0;
         }
 
-        gl.Disable(EnableCap.Blend);
+        // gl.Disable(EnableCap.Blend);
     }
 
     public void Dispose()

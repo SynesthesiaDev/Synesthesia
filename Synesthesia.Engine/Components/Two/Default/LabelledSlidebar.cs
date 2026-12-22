@@ -1,0 +1,109 @@
+﻿// Copyright (c) 2026 SynesthesiaDev <synesthesiadev@proton.me>. Licensed under the MIT Licence.
+// See the LICENCE file in the repository root for full licence text.
+
+using System.Numerics;
+using Synesthesia.Engine.Graphics.Layout;
+using Synesthesia.Engine.Graphics.Two.Container;
+using Synesthesia.Engine.Graphics.Two.Text;
+using Synesthesia.Engine.Input.Events;
+using Synesthesia.Engine.Util;
+using Synesthesia.Engine.Util.StateManagement;
+
+namespace Synesthesia.Engine.Components.Two.Default;
+
+public class LabelledSlidebar : DisableableDrawable2D
+{
+    public readonly State<float> Current = new State<float>(defaultValue: 0f);
+
+    public string Text
+    {
+        get => IsLoaded ? text.Text : field;
+        set
+        {
+            field = value;
+            if (IsLoaded)
+            {
+                text.Text = value;
+            }
+        }
+    } = "Progress";
+
+    private Text2D valueText = null!;
+    private Text2D text = null!;
+
+    protected override void OnLoading()
+    {
+        Children =
+        [
+            new Container2D
+            {
+                RelativeSizeAxes = Axes.Both,
+                Children =
+                [
+                    text = new Text2D
+                    {
+                        Text = Text,
+                        Anchor = Anchor.CentreLeft,
+                        Origin = Anchor.CentreLeft,
+                        Color = EngineBranding.NEW_TEXT,
+                    },
+
+                    new FillFlowContainer2D
+                    {
+                        AutoSizeAxes = Axes.Both,
+                        Direction = Direction.Horizontal,
+                        Anchor = Anchor.CentreRight,
+                        Origin = Anchor.CentreRight,
+                        Spacing = 10,
+                        Children =
+                        [
+                            valueText = new Text2D
+                            {
+                                Text = $"{Current.Value}",
+                                Color = EngineBranding.NEW_TEXT,
+                                Anchor = Anchor.CentreLeft,
+                                Origin = Anchor.CentreLeft,
+                                Weight = FontWeight.Bold,
+                            },
+                            new DefaultSlidebar
+                            {
+                                Size = new Vector2(210, 26),
+                                Height = 26,
+                                Min = 0,
+                                Max = 200,
+                                Current = { Ref = Current },
+                            },
+                        ],
+                    },
+                ],
+            },
+        ];
+        base.OnLoading();
+    }
+
+    protected override void LoadComplete()
+    {
+        Current.OnChange(e =>
+        {
+            valueText.Text = $"{e.NewValue}";
+        });
+        base.LoadComplete();
+    }
+
+    protected internal override bool OnMouseDown(ICursorInputEvent e)
+    {
+        return Disabled.Value || base.OnMouseDown(e);
+    }
+
+    protected internal override void OnMouseUp(ICursorInputEvent e)
+    {
+        if (Disabled.Value) return;
+        base.OnMouseUp(e);
+    }
+
+    protected override void Dispose(bool isDisposing)
+    {
+        Current.Dispose();
+        base.Dispose(isDisposing);
+    }
+}

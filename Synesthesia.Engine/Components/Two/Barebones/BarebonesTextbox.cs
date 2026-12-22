@@ -49,7 +49,7 @@ public class BarebonesTextbox : CompositeDrawable2D, IAcceptsFocus
 
     private int selectionHigh => Math.Max(selectionStart, caretPosition);
 
-    public int MaxLength { get; init; }
+    public int MaxLength { get; set; }
 
     public Func<string, bool>? Filter { get; init; }
 

@@ -9,19 +9,20 @@ using Synesthesia.Engine.Graphics.Two;
 using Synesthesia.Engine.Graphics.Two.Container;
 using Synesthesia.Engine.Input;
 using Synesthesia.Engine.Input.Events;
-using Synesthesia.Engine.Logging;
+using Synesthesia.Engine.Timing;
 using Synesthesia.Engine.Util;
 using Synesthesia.Engine.Util.StateManagement;
 
 namespace Synesthesia.Engine.Components.Two.Default;
 
-public class DefaultSlidebar : CompositeDrawable2D
+public class DefaultSlidebar : CompositeDrawable2D, ICanBeDisabled
 {
     private static readonly Color primary_color = EngineBranding.NEW_BUTTON_LIGHT_BG;
     private static readonly Color background_color = EngineBranding.NEW_DARKEST;
     private const float corner_radius = 20f;
 
-    public State<float> Current { get; } = new State<float>(0.25f);
+    public State<float> Current { get; } = new State<float>(100f);
+    public State<bool> Disabled { get; } = new State<bool>(false);
 
     public float Min
     {
@@ -49,7 +50,9 @@ public class DefaultSlidebar : CompositeDrawable2D
         }
     } = 100;
 
-    private Box2D bar = null!;
+    private Container2D barContainer = null!;
+    private HoverOverlay2D hoverOverlay = null!;
+    private HoverOverlay2D barHoverOverlay = null!;
     public float Precision { get; set; } = 1f;
 
     protected override void OnLoading()
@@ -72,11 +75,36 @@ public class DefaultSlidebar : CompositeDrawable2D
                         BorderColor = Gradient.Single(primary_color),
                     },
 
-                    bar = new Box2D
+                    hoverOverlay = new HoverOverlay2D
                     {
-                        Color = primary_color,
+                        CornerRadius = corner_radius,
+                        Strength = 0.12f,
+                    },
+
+                    barContainer = new Container2D
+                    {
                         RelativeSizeAxes = Axes.Y,
                         Width = getBarWidth(Current.Value),
+                        Children =
+                        [
+                            new Box2D
+                            {
+                                Color = primary_color,
+                                RelativeSizeAxes = Axes.Both,
+                            },
+
+                            barHoverOverlay = new HoverOverlay2D
+                            {
+                                RelativeSizeAxes = Axes.Both,
+                                Strength = 0.5f,
+                            },
+                        ],
+                    },
+
+                    new DisableOverlay2D
+                    {
+                        CornerRadius = corner_radius,
+                        Active = { Ref = Disabled },
                     },
                 ],
             },
@@ -84,10 +112,58 @@ public class DefaultSlidebar : CompositeDrawable2D
         base.OnLoading();
     }
 
+    private bool hovered;
+
+    protected internal override bool OnHover(IPositionalInputEvent e)
+    {
+        hoverOverlay.In();
+        barHoverOverlay.In();
+        hovered = true;
+        return true;
+    }
+
+    protected internal override void OnHoverLost(IPositionalInputEvent e)
+    {
+        if (IsMouseDown && !Disabled.Value) return; //Technically still hovering and dragging the slider
+        hoverOverlay.Out();
+        barHoverOverlay.Out();
+        hovered = false;
+    }
+
     protected internal override bool OnMouseDown(ICursorInputEvent e)
     {
+        if (Disabled.Value) return base.OnMouseDown(e);
+
         updateFromPositional(InputHandler.MousePosition);
+        IsMouseDown = true;
         return true;
+    }
+
+    protected internal override void OnMouseUp(ICursorInputEvent e)
+    {
+        if (Disabled.Value) return;
+        IsMouseDown = false;
+
+        if (!hovered) return;
+        hovered = false;
+        hoverOverlay.Out();
+        barHoverOverlay.Out();
+    }
+
+    protected internal override void OnUpdate(FrameInfo frameInfo)
+    {
+        if (IsMouseDown)
+        {
+            if (Disabled.Value)
+            {
+                IsMouseDown = false;
+                return;
+            }
+
+            updateFromPositional(InputHandler.MousePosition);
+        }
+
+        base.OnUpdate(frameInfo);
     }
 
     private void updateFromPositional(Vector2 positon)
@@ -111,19 +187,22 @@ public class DefaultSlidebar : CompositeDrawable2D
             finalValue = rawValue;
         }
 
-        Logger.Verbose($"LocalX={localX}, clamped={clamped}, progress={progress}, raw={rawValue}, final={finalValue}");
-
         Current.Value = finalValue;
     }
-
 
     protected override void LoadComplete()
     {
         Current.OnChange(e =>
         {
-            Logger.Verbose($"Resized to {e.NewValue}");
-            bar.ResizeWidthTo(getBarWidth(e.NewValue), 150, Easing.OutQuart);
+            barContainer.ResizeWidthTo(getBarWidth(e.NewValue), 150, Easing.OutQuart);
         }, true);
+    }
+
+    protected override void Dispose(bool isDisposing)
+    {
+        Disabled.Dispose();
+        Current.Dispose();
+        base.Dispose(isDisposing);
     }
 
     private float getBarWidth(float value)

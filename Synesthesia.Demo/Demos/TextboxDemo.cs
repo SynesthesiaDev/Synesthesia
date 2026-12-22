@@ -15,6 +15,8 @@ public class TextboxDemo : DemoSceneDrawable2D
     private static readonly Vector2 button_size = new Vector2(440, 52);
     private readonly State<bool> disabled = new State<bool>(false);
     private readonly State<bool> password = new State<bool>(false);
+    private readonly State<float> maxChars = new State<float>(10);
+    private DefaultTextbox textbox = null!;
 
     protected override void OnLoading()
     {
@@ -27,7 +29,7 @@ public class TextboxDemo : DemoSceneDrawable2D
                 Origin = Anchor.Centre,
                 Children =
                 [
-                    new DefaultTextbox
+                    textbox = new DefaultTextbox
                     {
                         Size = button_size,
                         IsPassword = { Ref = password },
@@ -46,6 +48,12 @@ public class TextboxDemo : DemoSceneDrawable2D
                         Size = button_size,
                         Checked = { Ref = password },
                     },
+                    new LabelledSlidebar
+                    {
+                        Text = "Max Chars",
+                        Size = button_size,
+                        Current = { Ref = maxChars}
+                    },
                 ]
             }
         ];
@@ -53,8 +61,18 @@ public class TextboxDemo : DemoSceneDrawable2D
         base.OnLoading();
     }
 
+    protected override void LoadComplete()
+    {
+        maxChars.OnChange(e =>
+        {
+            textbox.MaxLength = (int)Math.Floor(e.NewValue);
+        });
+        base.LoadComplete();
+    }
+
     protected override void Dispose(bool isDisposing)
     {
+        maxChars.Dispose();
         password.Dispose();
         disabled.Dispose();
         base.Dispose(isDisposing);
