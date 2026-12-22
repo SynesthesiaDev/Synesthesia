@@ -317,6 +317,7 @@ public class GraphicsDevice
     public void BeginStencilMask()
     {
         OpenGL.Enable(EnableCap.Multisample);
+        OpenGL.Enable(EnableCap.SampleAlphaToCoverage);
         OpenGL.ColorMask(red: false, green: false, blue: false, alpha: false);
 
         OpenGL.StencilFunc(StencilFunction.Equal, stencilDepthStack - 1, 0xFF);
@@ -328,6 +329,7 @@ public class GraphicsDevice
     public void EndStencilMask()
     {
         OpenGL.ColorMask(red: true, green: true, blue: true, alpha: true);
+        OpenGL.Disable(EnableCap.SampleAlphaToCoverage);
 
         OpenGL.StencilFunc(StencilFunction.Equal, stencilDepthStack, 0xFF);
         OpenGL.StencilOp(StencilOp.Keep, StencilOp.Keep, StencilOp.Keep);
@@ -337,6 +339,7 @@ public class GraphicsDevice
 
     public void EndStencil()
     {
+        OpenGL.Disable(EnableCap.SampleAlphaToCoverage);
         stencilDepthStack--;
 
         if (stencilDepthStack == 0)
@@ -357,6 +360,7 @@ public class GraphicsDevice
     {
         OpenGL.Enable(EnableCap.Multisample);
         OpenGL.ColorMask(red: false, green: false, blue: false, alpha: false);
+        OpenGL.Enable(EnableCap.SampleAlphaToCoverage);
 
         OpenGL.StencilFunc(StencilFunction.Equal, stencilDepthStack, 0xFF);
         OpenGL.StencilOp(StencilOp.Keep, StencilOp.Keep, StencilOp.Decr);

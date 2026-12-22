@@ -266,6 +266,21 @@ public abstract class Drawable2D : Drawable
         }
     }
 
+    public Vector2 ToLocalSpace(Vector2 screenSpacePoint)
+    {
+        if (Parent == null) return screenSpacePoint - Position;
+
+        var pointInParentSpace = Parent.ToLocalSpace(screenSpacePoint);
+
+        // offset applied in matrix4
+        var anchorOffset = GetAnchorOffset(Parent.Size, Anchor);
+        var originOffset = GetAnchorOffset(Size, Origin);
+
+        var localPoint = (pointInParentSpace - (anchorOffset + Position + new Vector2(Margin.X, Margin.Y))) + originOffset;
+
+        return localPoint / Scale;
+    }
+
     public void Invalidate(Invalidation flags)
     {
         if ((invalidatedFlags & flags) == flags) return;

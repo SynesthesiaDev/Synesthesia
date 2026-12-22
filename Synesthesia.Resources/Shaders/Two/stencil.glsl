@@ -50,6 +50,9 @@ void main() {
 
 in vec2 v_texCoord;
 in vec4 v_color;
+in vec2 v_size;
+in float v_radius;
+in vec2 v_localUV;
 
 uniform sampler2D u_texture;
 uniform int u_useTexture;
@@ -58,18 +61,23 @@ out vec4 FragColor;
 
 void main()
 {
-    vec4 texColor;
+    vec2 halfSize = v_size * 0.5;
+    vec2 p = v_localUV * v_size - halfSize;
+    float r = clamp(v_radius, 0.0, min(halfSize.x, halfSize.y));
+    vec2 q = abs(p) - halfSize + r;
+    float dist = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
 
+    float coverage = clamp(0.5 - dist / fwidth(dist), 0.0, 1.0);
+    if (coverage <= 0.0) discard;
+
+    vec4 texColor = v_color;
     if (u_useTexture == 1) {
-        texColor = texture(u_texture, v_texCoord) * v_color;
-    }
-    else {
-        texColor = v_color;
+        texColor *= texture(u_texture, v_texCoord);
     }
 
     if (texColor.a <= 0.05) {
         discard;
     }
 
-    FragColor = texColor;
+    FragColor = vec4(texColor.rgb, coverage);
 }
