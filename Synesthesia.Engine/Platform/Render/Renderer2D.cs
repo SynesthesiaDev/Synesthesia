@@ -29,6 +29,9 @@ public class Renderer2D(GraphicsDevice graphicsDevice) : IRenderer<Vertex2D>
     public Matrix4x4 Matrix { get; private set; } = Matrix4x4.Identity;
     public Matrix4x4 InverseMatrix { get; private set; } = Matrix4x4.Identity;
 
+    private readonly Stack<(Framebuffer? Target, Matrix4x4 Projection, int Stencil)> targets = new();
+    private Framebuffer? currentTarget;
+
     public void PushMatrix()
     {
         GraphicsDevice.EnsureInitialized();
@@ -153,6 +156,41 @@ public class Renderer2D(GraphicsDevice graphicsDevice) : IRenderer<Vertex2D>
         InverseMatrix *= Matrix4x4.CreateTranslation(-x, -y, -z);
 
         UpdateShaderMatrix();
+    }
+
+    public void PushTarget(Framebuffer target, RectangleF area)
+    {
+        FlushVertexBatch();
+        targets.Push((currentTarget, projectionMatrix, GraphicsDevice.SuspendStencil()));
+        currentTarget = target;
+        GraphicsDevice.BindFramebuffer(target);
+
+        projectionMatrix = Matrix4x4.CreateOrthographicOffCenter(area.Left, area.Right, area.Bottom, area.Top, -1, 1);
+        UpdateShaderMatrix();
+
+        GraphicsDevice.OpenGL.ClearColor(0, 0, 0, 0);
+        GraphicsDevice.OpenGL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.StencilBufferBit);
+    }
+
+    public void SwitchTarget(Framebuffer target)
+    {
+        FlushVertexBatch();
+        currentTarget = target;
+        GraphicsDevice.BindFramebuffer(target);
+    }
+
+    public void PopTarget()
+    {
+        FlushVertexBatch();
+        var previous = targets.Pop();
+        currentTarget = previous.Target;
+
+        if(currentTarget == null) GraphicsDevice.UnbindFramebuffer();
+        else GraphicsDevice.BindFramebuffer(currentTarget.Value);
+
+        projectionMatrix = previous.Projection;
+        UpdateShaderMatrix();
+        GraphicsDevice.ResumeStencil(previous.Stencil);
     }
 
     public void BeginRenderTarget(Framebuffer framebuffer)

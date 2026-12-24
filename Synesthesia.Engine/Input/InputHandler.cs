@@ -86,6 +86,7 @@ public sealed class InputHandler(Game game) : IFrameProcessor, IDisposable
 
     public void ProcessFrame(FrameInfo frameInfo)
     {
+        IPositionalInputEvent? latestPositional = null;
         while (!eventQueue.IsEmpty)
         {
             if (!eventQueue.TryDequeue(out var inputEvent)) break;
@@ -104,7 +105,19 @@ public sealed class InputHandler(Game game) : IFrameProcessor, IDisposable
                         break;
                     // Mouse AND Tablet events
                     case IPositionalInputEvent positionalInputEvent:
-                        handlePositionalInputEvent(positionalInputEvent);
+                        // We only need the latest cursor position not all movements
+                        // Handling ALL movements will result in the thread exploding
+                        if (latestPositional != null)
+                        {
+                            latestPositional.Position = positionalInputEvent.Position;
+                            latestPositional.PositionDelta = positionalInputEvent.PositionDelta;
+                            latestPositional.Timestamp = positionalInputEvent.Timestamp;
+                        }
+                        else
+                        {
+                            latestPositional = positionalInputEvent.Copy();
+                        }
+
                         break;
                     case TextInputEvent textInputEvent:
                     {
@@ -126,6 +139,18 @@ public sealed class InputHandler(Game game) : IFrameProcessor, IDisposable
             finally
             {
                 inputEvent.ReturnToPool();
+            }
+        }
+
+        if (latestPositional != null)
+        {
+            try
+            {
+                handlePositionalInputEvent(latestPositional);
+            }
+            finally
+            {
+                latestPositional.ReturnToPool();
             }
         }
 
@@ -257,6 +282,7 @@ public sealed class InputHandler(Game game) : IFrameProcessor, IDisposable
                     accumulatedMouseDelta += new Vector2(dx, dy);
                 }
             }
+
             lastMousePosition = currentPos;
         }
 
@@ -272,6 +298,7 @@ public sealed class InputHandler(Game game) : IFrameProcessor, IDisposable
             accumulatedMouseDelta = Vector2.Zero;
             lastMousePosition = Vector2.Zero;
         }
+
         game.WindowHost.SetMouseCaptured(captured);
     }
 

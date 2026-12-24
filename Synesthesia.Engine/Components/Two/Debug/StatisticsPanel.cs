@@ -35,6 +35,7 @@ public class StatisticsPanel : EngineDebugElement
         //new DrawStatisticLine(DrawStatistics.Type.SupersamplingDraws),
         new DrawStatisticLine(DrawStatistics.Type.TextureBinds),
         new DrawStatisticLine(DrawStatistics.Type.ShaderBinds),
+        new EngineStatisticLine(EngineStatistics.Type.FrameBuffers),
         new DrawStatisticLine(DrawStatistics.Type.TextureUploadQueue),
         new DrawStatisticLine(DrawStatistics.Type.UniformUploads),
         new DrawStatisticLine(DrawStatistics.Type.VertexBatchFlushes),

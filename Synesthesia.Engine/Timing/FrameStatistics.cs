@@ -20,7 +20,10 @@ public class FrameStatistics
         frameTimes.Enqueue(frameTime);
         if (frameTimes.Count > tracking_window_size) frameTimes.Dequeue();
 
-        AverageFrameTime = frameTimes.Average();
+        lock (frameTimes)
+        {
+            AverageFrameTime = frameTimes.Average();
+        }
     }
 }
 

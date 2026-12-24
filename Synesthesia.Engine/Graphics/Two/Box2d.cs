@@ -10,6 +10,7 @@ using Synesthesia.Engine.Dependency;
 using Synesthesia.Engine.Graphics.Layout;
 using Synesthesia.Engine.Graphics.Textures;
 using Synesthesia.Engine.Platform.Render;
+using Synesthesia.Engine.Resources;
 using Synesthesia.Engine.Util.Statistics;
 using Synesthesia.Utils.Extensions;
 using Texture = Synesthesia.Engine.Graphics.Textures.Texture;
@@ -21,6 +22,9 @@ public class Box2D : Drawable2D
     [Injected]
     private Renderer2D renderer = null!;
 
+    [Injected]
+    private IResourceStore<Texture> texResourceStore = null!;
+
     private RectangleF uvCoords = new(0, 0, 1, 1);
     private Vector2 drawSize;
     private Vector2 drawOffset;
@@ -30,6 +34,12 @@ public class Box2D : Drawable2D
     private bool supersampleDirty = true;
 
     public float CornerRadius { get; set; }
+
+    public string? ResolvedTexture
+    {
+        private get;
+        set;
+    }
 
     public Texture? Texture
     {
@@ -52,6 +62,17 @@ public class Box2D : Drawable2D
             Invalidate(Invalidation.DrawNode);
         }
     } = TextureFillMode.Stretch;
+
+    public TextureWrapping TextureWrapping
+    {
+        get;
+        set
+        {
+            if (field == value) return;
+            field = value;
+            Invalidate(Invalidation.DrawNode);
+        }
+    } = TextureWrapping.Repeat;
 
     public TextureFilterMode TextureFilterMode
     {
@@ -136,6 +157,26 @@ public class Box2D : Drawable2D
                     break;
             }
         }
+    }
+
+    protected override void OnLoading()
+    {
+        if (ResolvedTexture != null)
+        {
+
+            if (ResolvedTexture.IsValidUrl())
+            {
+                //TODO resolve from internet
+                throw new NotSupportedException("textures from url not supported yet");
+            }
+
+            Task.Run(() =>
+            {
+                Texture = texResourceStore.Get(ResolvedTexture);
+            });
+        }
+
+        base.OnLoading();
     }
 
     public Animation<float> ChangeCornerRadius(float newCornerRadius, long duration, Easing easing)

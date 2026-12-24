@@ -15,6 +15,7 @@ public static class BuiltInShaders
     public static Shader DefaultShader3D = null!;
     public static Shader PrototypeShader3D = null!;
     public static Shader SkyboxShader3D = null!;
+    public static Shader BufferedShader2D = null!;
 
     public static void Initialize(GraphicsDevice graphicsDevice)
     {
@@ -25,11 +26,13 @@ public static class BuiltInShaders
         DefaultShader3D = shaderStore.Get("Synesthesia.Resources.Shaders.Three.default.glsl");
         PrototypeShader3D = shaderStore.Get("Synesthesia.Resources.Shaders.Three.prototype.glsl");
         SkyboxShader3D = shaderStore.Get("Synesthesia.Resources.Shaders.Three.skybox.glsl");
+        BufferedShader2D = shaderStore.Get("Synesthesia.Resources.Shaders.Two.buffered.glsl");
 
         DefaultShader2D.Upload(graphicsDevice);
         StencilShader2D.Upload(graphicsDevice);
         DefaultShader3D.Upload(graphicsDevice);
         PrototypeShader3D.Upload(graphicsDevice);
         SkyboxShader3D.Upload(graphicsDevice);
+        BufferedShader2D.Upload(graphicsDevice);
     }
 }

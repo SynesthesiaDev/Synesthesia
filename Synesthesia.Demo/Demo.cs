@@ -1,8 +1,10 @@
 ﻿using System.Numerics;
+using Synesthesia.Demo.Demos;
 using Synesthesia.Engine;
 using Synesthesia.Engine.Components.Two.Debug;
 using Synesthesia.Engine.Components.Two.Default;
 using Synesthesia.Engine.Dependency;
+using Synesthesia.Engine.Graphics;
 using Synesthesia.Engine.Graphics.Layout;
 using Synesthesia.Engine.Graphics.Two;
 using Synesthesia.Engine.Graphics.Two.Container;
@@ -59,11 +61,13 @@ internal static class Demo
         game.Run();
     }
 
-    private class DemoContainer : CompositeDrawable2D
+    public class DemoContainer : CompositeDrawable2D
     {
         private List<Type> demos = [];
         private FillFlowContainer2D demosContainer = null!;
         private static readonly Vector2 button_size = new Vector2(250, 32);
+
+        public int Depth { get; set; } = 0;
 
         private static Type? lastDemoType;
 
@@ -133,6 +137,22 @@ internal static class Demo
 
         private void setDemo(DemoSceneDrawable2D? demo, Type? demoType)
         {
+            if (Depth != 0)
+            {
+                demoSceneContainer.AddChild(new Box2D
+                {
+                    RelativeSizeAxes = Axes.Both,
+                    Color = Color.Black
+                });
+                demoSceneContainer.AddChild(new TextboxDemo
+                {
+                    Anchor = Anchor.Centre,
+                    Origin = Anchor.Centre,
+                    RelativeSizeAxes = Axes.Both,
+                    Scale = new Vector2(0.7f)
+                });
+                return;
+            };
             demoSceneContainer.RemoveAllChildren();
             // demoSceneContainer.AddChild(new Box2D()
             // {

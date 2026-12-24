@@ -3,6 +3,7 @@
 
 using System.Text;
 using DotNetty.Buffers;
+using Synesthesia.Utils.Extensions;
 
 namespace Synesthesia.Common.Utils;
 
@@ -25,7 +26,7 @@ public static class StreamExtensions
                 data = memoryStream.ToArray();
             }
 
-            return data;
+            return data.RemoveBom();
         }
 
         public string ReadString() => Encoding.UTF8.GetString(stream.ToByteArray());

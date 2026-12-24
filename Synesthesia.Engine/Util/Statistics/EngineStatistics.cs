@@ -52,6 +52,7 @@ public static class EngineStatistics
         ObjectsRented,
         ObjectsReturned,
         ObjectsInflight,
+        FrameBuffers,
         TabletEvents,
         TextureAtlases,
         FontAtlases,

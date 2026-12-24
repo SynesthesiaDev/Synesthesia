@@ -1,6 +1,7 @@
 ﻿// Copyright (c) 2026 SynesthesiaDev <synesthesiadev@proton.me>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+using System.Drawing;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using Synesthesia.Engine.Util;
@@ -91,6 +92,20 @@ public class DrawMatrix : IPooledObject, IEquatable<DrawMatrix>
     }
 
     public bool Equals(DrawMatrix? other) => Matrix.Equals(other?.Matrix);
+
+    public RectangleF GetScreenBounds(Vector2 size)
+    {
+        var a = Vector2.Transform(Vector2.Zero, Matrix);
+        var b = Vector2.Transform(new Vector2(size.X, 0), Matrix);
+        var c = Vector2.Transform(size, Matrix);
+        var d = Vector2.Transform(new Vector2(0, size.Y), Matrix);
+
+        var min = Vector2.Min(Vector2.Min(a, b), Vector2.Min(c, d));
+        var max = Vector2.Max(Vector2.Max(a, b), Vector2.Max(c, d));
+
+        return RectangleF.FromLTRB(MathF.Floor(min.X), MathF.Floor(min.Y),
+            MathF.Ceiling(max.X), MathF.Ceiling(max.Y));
+    }
 
     public override string ToString()
     {

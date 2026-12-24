@@ -11,4 +11,5 @@ public interface IPositionalInputEvent : IInputEvent
 
     Vector2 PositionDelta { get; set; }
 
+    IPositionalInputEvent Copy();
 }

@@ -8,7 +8,7 @@ namespace Synesthesia.Engine.Input.Events;
 public interface IInputEvent : IPooledObject
 {
     InputEventSource Source { get; }
-    long Timestamp { get; }
+    long Timestamp { get; set; }
 
     bool IsDown { get; }
 

@@ -45,6 +45,7 @@ public class GraphicsDevice
 
     public Texture? CurrentTexture { get; private set; }
     public TextureFilterMode CurrentTextureFilterMode { get; private set; } = TextureFilterMode.Linear;
+    public TextureWrapping CurrentTextureWrapping { get; private set; } = TextureWrapping.Repeat;
 
     public static readonly ConcurrentQueue<Texture> TEXTURE_UPLOAD_QUEUE = new ConcurrentQueue<Texture>();
 
@@ -70,6 +71,7 @@ public class GraphicsDevice
 
         PushViewport();
         OpenGL.Enable(EnableCap.Blend);
+        applyBlendMode(BlendMode.Alpha);
 
         var version = OpenGL.GetStringS(GLEnum.Version);
         var shadingLanguageVersion = OpenGL.GetStringS(GLEnum.ShadingLanguageVersion);
@@ -182,7 +184,7 @@ public class GraphicsDevice
         material.Bind(this);
     }
 
-    public void BindTexture(Texture? texture, TextureFilterMode mode = TextureFilterMode.Linear)
+    public void BindTexture(Texture? texture, TextureFilterMode mode = TextureFilterMode.Linear, TextureWrapping wrapping = TextureWrapping.Repeat)
     {
         ThreadSafety.AssertRunningOnRenderThread();
 
@@ -197,14 +199,30 @@ public class GraphicsDevice
         {
             if (!sameFilter || !sameTexture)
             {
-                var (min, mag) = mode switch
+                var (glMin, glMag) = mode switch
                 {
                     TextureFilterMode.Nearest => ((int)TextureMinFilter.Nearest, (int)TextureMagFilter.Nearest),
                     TextureFilterMode.Trilinear => ((int)TextureMinFilter.LinearMipmapLinear, (int)TextureMagFilter.Linear),
                     _ => ((int)TextureMinFilter.Linear, (int)TextureMagFilter.Linear),
                 };
-                OpenGL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, min);
-                OpenGL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, mag);
+                OpenGL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, glMin);
+                OpenGL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, glMag);
+            }
+
+
+            if (CurrentTextureWrapping != wrapping)
+            {
+                var wrapMode = wrapping switch
+                {
+                    TextureWrapping.Repeat => TextureWrapMode.Repeat,
+                    TextureWrapping.ClampToBorder => TextureWrapMode.ClampToBorder,
+                    TextureWrapping.ClampToEdge => TextureWrapMode.ClampToEdge,
+                    TextureWrapping.MirroredRepeat => TextureWrapMode.MirroredRepeat,
+                    _ => throw new ArgumentOutOfRangeException(nameof(wrapping), wrapping, null),
+                };
+
+                OpenGL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapS, (int)wrapMode);
+                OpenGL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapT, (int)wrapMode);
             }
 
             CurrentTextureFilterMode = mode;
@@ -300,6 +318,7 @@ public class GraphicsDevice
 
         OpenGL.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
 
+        EngineStatistics.Increment(EngineStatistics.Type.FrameBuffers);
         return new Framebuffer(fbo, colorTex, size, format);
     }
 
@@ -369,6 +388,24 @@ public class GraphicsDevice
         BindShader(BuiltInShaders.StencilShader2D);
     }
 
+    public int SuspendStencil()
+    {
+        var depth = stencilDepthStack;
+        stencilDepthStack = 0;
+        OpenGL.Disable(EnableCap.StencilTest);
+        return depth;
+    }
+
+    public void ResumeStencil(int depth)
+    {
+        stencilDepthStack = depth;
+        if (depth == 0) return;
+
+        OpenGL.Enable(EnableCap.StencilTest);
+        OpenGL.StencilFunc(StencilFunction.Equal, depth, 0xFF);
+        OpenGL.StencilOp(StencilOp.Keep, StencilOp.Keep, StencilOp.Keep);
+    }
+
     private readonly Stack<BlendMode> blendModeStack = new();
     public BlendMode CurrentBlendMode { get; private set; } = BlendMode.Alpha;
 
@@ -388,6 +425,13 @@ public class GraphicsDevice
 
         FlushAllVertexBuffers();
         applyBlendMode(previous);
+    }
+
+    public void DeleteFrameBuffer(Framebuffer buffer)
+    {
+        OpenGL.DeleteFramebuffer(buffer.Fbo);
+        OpenGL.DeleteTexture(buffer.ColorTexture);
+        EngineStatistics.Decrement(EngineStatistics.Type.FrameBuffers);
     }
 
     private void applyBlendMode(BlendMode mode)

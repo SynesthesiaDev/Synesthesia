@@ -19,6 +19,16 @@ public class MouseMoveInputEvent : IPositionalInputEvent
 
     public Vector2 PositionDelta { get; set; } = Vector2.Zero;
 
+    public IPositionalInputEvent Copy()
+    {
+        var copy = InputHandler.MOUSE_MOVE_EVENT_POOL.Rent();
+        copy.Position = Position;
+        copy.PositionDelta = Vector2.Zero;
+        copy.Timestamp = Timestamp;
+
+        return copy;
+    }
+
     public bool IsPooled { get; set; }
 
     public Action<IPooledObject>? ReturnAction { get; set; }

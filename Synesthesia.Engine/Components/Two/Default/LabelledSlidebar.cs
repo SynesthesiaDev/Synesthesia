@@ -30,6 +30,46 @@ public class LabelledSlidebar : DisableableDrawable2D
 
     private Text2D valueText = null!;
     private Text2D text = null!;
+    private DefaultSlidebar slidebar = null!;
+
+    public float Min
+    {
+        get;
+        set
+        {
+            field = value;
+            if (IsLoaded)
+            {
+                slidebar.Min = value;
+            }
+        }
+    } = 0;
+
+    public float Max
+    {
+        get;
+        set
+        {
+            field = value;
+            if (IsLoaded)
+            {
+                slidebar.Max = value;
+            }
+        }
+    } = 200;
+
+    public float Precision
+    {
+        get;
+        set
+        {
+            field = value;
+            if (IsLoaded)
+            {
+                slidebar.Precision = value;
+            }
+        }
+    } = 1f;
 
     protected override void OnLoading()
     {
@@ -65,12 +105,13 @@ public class LabelledSlidebar : DisableableDrawable2D
                                 Origin = Anchor.CentreLeft,
                                 Weight = FontWeight.Bold,
                             },
-                            new DefaultSlidebar
+                            slidebar = new DefaultSlidebar
                             {
                                 Size = new Vector2(210, 26),
                                 Height = 26,
-                                Min = 0,
-                                Max = 200,
+                                Min = Min,
+                                Max = Max,
+                                Precision = Precision,
                                 Current = { Ref = Current },
                             },
                         ],
