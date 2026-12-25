@@ -40,6 +40,8 @@ public class Game
     public static readonly EventDispatcher<Type[]> ON_HOT_RELOAD = new EventDispatcher<Type[]>();
     public readonly EventDispatcher<Game> OnInitialized = new EventDispatcher<Game>();
 
+    public readonly Loader Loader = new Loader();
+
     /// <summary>
     /// Resource store which contains Textures. Is <see cref="CachedResourceStore{Texture}"/>, <see cref="AsyncResourceStore{Texture}"/>, and <see cref="DeferredResourceStore{Texture}"/>.
     /// </summary>
@@ -102,9 +104,12 @@ public class Game
     /// ];
     /// </code>
     public DrawableScene2D DrawableScene2D => internalGameContainer2D.DrawableScene2D;
+
     public DrawableScene3D DrawableScene3D { get; } = new DrawableScene3D();
 
     public readonly IResourceStore<Mesh> MeshResourceStore;
+
+    public bool IsDebug { get; private set; } = false;
 
     /// <summary>
     /// Primary game class
@@ -124,6 +129,10 @@ public class Game
         string windowName
     )
     {
+#if DEBUG
+        IsDebug = true;
+#endif
+
         FontResourceStore = new ResourceStoreBuilder<Font>()
             .AddLoaders(new Dictionary<string, Func<Stream, string, Font>>(StringComparer.Ordinal)
             {
@@ -276,6 +285,7 @@ public class Game
             CompletableFuture.All(RenderThread.LoadFuture, UpdateThread.LoadFuture, AudioThread.LoadFuture, InputThread.LoadFuture).Then(_ =>
             {
                 initialized = true;
+                Loader.Run();
                 OnInitialized.Dispatch(this);
             });
 

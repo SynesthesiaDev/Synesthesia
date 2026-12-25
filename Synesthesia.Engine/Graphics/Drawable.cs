@@ -58,6 +58,7 @@ public abstract class Drawable : IDisposable
 
     internal void Load()
     {
+        if(LoadState == DrawableLoadState.Loaded) return;
         lock (LoadLock)
         {
             ObjectDisposedException.ThrowIf(IsDisposed, this);

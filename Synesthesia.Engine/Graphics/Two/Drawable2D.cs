@@ -195,7 +195,7 @@ public abstract class Drawable2D : Drawable
         }
     } = Vector2.One;
 
-    public Drawable2D? Parent
+    public CompositeDrawable2D? Parent
     {
         get;
         set
@@ -629,5 +629,10 @@ public abstract class Drawable2D : Drawable
 
         return screenSpacePoint.X >= pos.X && screenSpacePoint.X <= pos.X + scaledSize.X &&
                screenSpacePoint.Y >= pos.Y && screenSpacePoint.Y <= pos.Y + scaledSize.Y;
+    }
+
+    public void ForkDispose()
+    {
+        Parent?.RemoveChild(this);
     }
 }

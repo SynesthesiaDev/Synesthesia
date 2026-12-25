@@ -83,6 +83,7 @@ public class BufferedContainer : Container2D
 
         renderer2D.PushTarget(buffer!.Value, area);
         base.OnDraw2d();
+        graphicsDevice.FlushAllVertexBuffers();
         graphicsDevice.ResolveFramebuffer(buffer.Value);
         graphicsDevice.BindTexture(null);
 

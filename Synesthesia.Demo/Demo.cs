@@ -1,6 +1,7 @@
 ﻿using System.Numerics;
 using Synesthesia.Demo.Demos;
 using Synesthesia.Engine;
+using Synesthesia.Engine.Animations.Easings;
 using Synesthesia.Engine.Components.Two.Debug;
 using Synesthesia.Engine.Components.Two.Default;
 using Synesthesia.Engine.Dependency;
@@ -21,6 +22,8 @@ namespace Synesthesia.Demo;
 internal static class Demo
 {
     private static DemoContainer demoContainer = null!;
+    private static DefaultLoadingScreen loading = null!;
+    private static List<Type> demos = [];
 
     public static DemoConfig CurrentConfig => CONFIG.Current;
 
@@ -34,7 +37,12 @@ internal static class Demo
     private static void Main(string[] _)
     {
         var game = new GameBuilder().Build();
-        CONFIG.Load();
+
+        game.Loader.Push("Load Config", () => CONFIG.Load());
+        game.Loader.Push("Find Demos", () => demos.AddRange(Reflection.FindClassesWithAttribute<DemoSceneDrawable2D, DemoSceneConstructor>()));
+        game.Loader.Push("Pre-load demo assets", () => game.TextureResourceStore.Get("Synesthesia.Resources.Textures.BG.jpg"));
+        game.Loader.Push("Pre-load demo shaders", () => game.ShaderResourceStore.Get("Synesthesia.Resources.Shaders.Two.blur.glsl"));
+        game.Loader.Load(demoContainer = new DemoContainer { Alpha = 0f, RelativeSizeAxes = Axes.Both });
 
         EngineDebugOverlay.OverlayAnchor = Anchor.TopRight;
 
@@ -42,11 +50,17 @@ internal static class Demo
         {
             game.DrawableScene2D.Children =
             [
-                demoContainer = new DemoContainer
+                loading = new DefaultLoadingScreen(game.Loader)
                 {
-                    RelativeSizeAxes = Axes.Both
-                }
+                    RelativeSizeAxes = Axes.Both,
+                },
             ];
+
+            game.Loader.AllFinished.Subscribe(_ =>
+            {
+                game.DrawableScene2D.AddChild(demoContainer);
+                demoContainer.FadeTo(1f, 200, Easing.Linear);
+            });
 
             Game.ON_HOT_RELOAD.Subscribe(_ =>
             {
@@ -63,7 +77,6 @@ internal static class Demo
 
     public class DemoContainer : CompositeDrawable2D
     {
-        private List<Type> demos = [];
         private FillFlowContainer2D demosContainer = null!;
         private static readonly Vector2 button_size = new Vector2(250, 32);
 
@@ -152,7 +165,9 @@ internal static class Demo
                     Scale = new Vector2(0.7f)
                 });
                 return;
-            };
+            }
+
+            ;
             demoSceneContainer.RemoveAllChildren();
             // demoSceneContainer.AddChild(new Box2D()
             // {

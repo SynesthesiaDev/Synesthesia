@@ -110,4 +110,10 @@ public sealed class Animation<T> : IAnimation
         OnComplete = () => drawable.Visible = false;
         return this;
     }
+
+    public Animation<T> ThenDispose(Drawable2D drawable)
+    {
+        OnComplete = drawable.ForkDispose;
+        return this;
+    }
 }
