@@ -24,7 +24,7 @@ public class Loader
     public void Load<T>(T drawable, Action<T>? finished = null, bool showProgress = true) where T : Drawable
     {
         var name = drawable.GetType().Name;
-        var task = new LoadTask($"Loading {name}..", drawable.Load, () => finished?.Invoke(drawable), showProgress);
+        var task = new LoadTask($"Load {name}", drawable.Load, () => finished?.Invoke(drawable), showProgress);
 
         Push(task);
     }
@@ -32,7 +32,7 @@ public class Loader
     public void CacheDrawable<T>(T drawable, Action<T>? finished = null, bool showProgress = true) where T : Drawable
     {
         var name = drawable.GetType().Name;
-        var task = new LoadTask($"Loading {name}..", drawable.Load, () =>
+        var task = new LoadTask($"{name}", drawable.Load, () =>
         {
             finished?.Invoke(drawable);
             DependencyContainer.AddSingleton(drawable);
@@ -66,10 +66,10 @@ public class Loader
                     var sw = new Stopwatch();
                     sw.Start();
 
-                    Logger.Verbose($"Loading {task.Name}..", Logger.Runtime);
+                    Logger.Verbose($"Running '{task.Name}'..", Logger.Runtime);
                     task.Perform.Invoke();
                     sw.Stop();
-                    Logger.Verbose($"Finished loading {task.Name} in {sw.ElapsedMilliseconds}ms.", Logger.Runtime);
+                    Logger.Verbose($"'{task.Name}' took {sw.ElapsedMilliseconds}ms.", Logger.Runtime);
                 }
             }
             catch (Exception e)
