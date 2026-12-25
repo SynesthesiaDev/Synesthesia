@@ -13,6 +13,7 @@ using Synesthesia.Engine.Timing;
 using Synesthesia.Engine.Util;
 using Synesthesia.Engine.Util.Statistics;
 using Synesthesia.Utils.Extensions;
+using System.Runtime.InteropServices;
 
 namespace Synesthesia.Engine.Graphics.Two;
 
@@ -58,16 +59,16 @@ public abstract class Drawable2D : Drawable
         }
     } = 0f;
 
-    public bool Visible {
+    public bool Visible
+    {
         get;
         set
         {
-            if(field == value) return;
+            if (field == value) return;
             field = value;
 
             Invalidate(Invalidation.Size | Invalidation.Layout | Invalidation.Size);
         }
-
     } = true;
 
     public float Height
@@ -203,6 +204,7 @@ public abstract class Drawable2D : Drawable
             field = value;
             if (RelativeSizeAxes != Axes.None || FillRemainingAxes != Axes.None)
                 Invalidate(Invalidation.Layout | Invalidation.Size);
+            markGeometryDirty();
         }
     } = null;
 
@@ -243,28 +245,25 @@ public abstract class Drawable2D : Drawable
 
     public bool CanHandleInput => IsLoaded && AcceptsInput;
 
-    public Vector2 InheritedScale => Parent == null ? Scale : Parent.InheritedScale * Scale;
-
-    protected float InheritedAlpha => Alpha * (Parent?.InheritedAlpha ?? 1f);
+    public Vector2 InheritedScale
+    {
+        get
+        {
+            refreshGeometry();
+            return cachedScale;
+        }
+    }
 
     public Vector2 ScreenSpacePosition
     {
         get
         {
-            var parentScale = Parent?.InheritedScale ?? Vector2.One;
-
-            var anchorPos = Vector2.Zero;
-            if (Parent != null)
-            {
-                anchorPos = Parent.ScreenSpacePosition + GetAnchorOffset(Parent.Size, Anchor) * parentScale;
-            }
-
-            var posOffset = (Position + getMarginOffset()) * parentScale;
-            var originOffset = GetAnchorOffset(Size, Origin) * InheritedScale;
-
-            return anchorPos + posOffset + getMarginOffset() - originOffset;
+            refreshGeometry();
+            return cachedPosition;
         }
     }
+
+    protected float InheritedAlpha => Alpha * (Parent?.InheritedAlpha ?? 1f);
 
     public Vector2 ToLocalSpace(Vector2 screenSpacePoint)
     {
@@ -281,8 +280,45 @@ public abstract class Drawable2D : Drawable
         return localPoint / Scale;
     }
 
+    private bool geometryDirty;
+    private Vector2 cachedScale;
+    private Vector2 cachedPosition;
+
+    private void refreshGeometry()
+    {
+        if (!geometryDirty) return;
+
+        var parentScale = Parent?.InheritedScale ?? Vector2.One;
+        cachedScale = parentScale * Scale;
+
+        var anchorPos = Parent == null
+            ? Vector2.Zero
+            : Parent.ScreenSpacePosition + GetAnchorOffset(Parent.Size, Anchor) * parentScale;
+
+        var posOffset = (Position + getMarginOffset()) * parentScale;
+        var originOffset = GetAnchorOffset(Size, Origin) * cachedScale;
+
+        cachedPosition = anchorPos + posOffset + getMarginOffset() - originOffset;
+        geometryDirty = false;
+    }
+
+    private void markGeometryDirty()
+    {
+        if (geometryDirty) return; // everything below is already dirty
+        geometryDirty = true;
+
+        if (this is not CompositeDrawable2D composite) return;
+
+        foreach (ref Drawable2D child in CollectionsMarshal.AsSpan(composite.InternalChildren))
+            child.markGeometryDirty();
+    }
+
     public void Invalidate(Invalidation flags)
     {
+        if (flags.HasEitherFlag(Invalidation.Geometry, Invalidation.Layout, Invalidation.Size))
+        {
+            markGeometryDirty();
+        }
         if ((invalidatedFlags & flags) == flags) return;
 
         invalidatedFlags |= flags;
@@ -337,7 +373,6 @@ public abstract class Drawable2D : Drawable
 
     protected virtual void OnActivate(bool visible)
     {
-
     }
 
     protected virtual void UpdateRelativeSize()
@@ -377,7 +412,7 @@ public abstract class Drawable2D : Drawable
         var blending = BlendMode != BlendMode.Alpha;
         if (blending) graphicsDevice.BeginBlendMode(BlendMode);
         OnDraw2d();
-        if(blending) graphicsDevice.EndBlendMode();
+        if (blending) graphicsDevice.EndBlendMode();
     }
 
     private void updateDrawMatrix()
@@ -407,8 +442,7 @@ public abstract class Drawable2D : Drawable
         return screenPos + scaledSize / 2f;
     }
 
-    public Vector2 ScreenSpaceOrigin =>
-        ScreenSpacePosition + GetAnchorOffset(Size, Origin) * InheritedScale;
+    public Vector2 ScreenSpaceOrigin => ScreenSpacePosition + GetAnchorOffset(Size, Origin) * InheritedScale;
 
 
     public static Vector2 GetAnchorOffset(Vector2 size, Anchor anchor)
