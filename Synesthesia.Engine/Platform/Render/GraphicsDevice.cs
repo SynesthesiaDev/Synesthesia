@@ -295,17 +295,21 @@ public class GraphicsDevice
         stencilDepthStack++;
     }
 
-    public Framebuffer CreateFramebuffer(Vector2 size, PixelFormat format = PixelFormat.Rgba)
+    public Framebuffer CreateFramebuffer(Vector2 size, PixelFormat format = PixelFormat.Rgba, int samples = 4)
     {
-        var fbo = OpenGL.GenFramebuffer();
-        OpenGL.BindFramebuffer(FramebufferTarget.Framebuffer, fbo);
+        var (width, height) = ((uint)size.X, (uint)size.Y);
+        OpenGL.GetInteger(GLEnum.MaxSamples, out int maxSamples);
+        var sampleCount = (uint)Math.Min(samples, maxSamples);
+
+        var resolveFbo = OpenGL.GenFramebuffer();
+        OpenGL.BindFramebuffer(FramebufferTarget.Framebuffer, resolveFbo);
 
         var colorTex = OpenGL.GenTexture();
         OpenGL.BindTexture(TextureTarget.Texture2D, colorTex);
         unsafe
         {
-            OpenGL.TexImage2D(TextureTarget.Texture2D, 0, InternalFormat.Rgba,
-                (uint)size.X, (uint)size.Y, 0, format, PixelType.UnsignedByte, pixels: null);
+            OpenGL.TexImage2D(TextureTarget.Texture2D, 0, InternalFormat.Rgba8,
+                width, height, 0, format, PixelType.UnsignedByte, pixels: null);
         }
 
         OpenGL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, (int)TextureMinFilter.Nearest);
@@ -314,12 +318,33 @@ public class GraphicsDevice
             TextureTarget.Texture2D, colorTex, 0);
 
         if (OpenGL.CheckFramebufferStatus(FramebufferTarget.Framebuffer) != GLEnum.FramebufferComplete)
-            throw new OpenGLException("Framebuffer incomplete");
+            throw new OpenGLException("Resolve framebuffer incomplete");
 
+        var fbo = OpenGL.GenFramebuffer();
+        OpenGL.BindFramebuffer(FramebufferTarget.Framebuffer, fbo);
+
+        var colorRbo = OpenGL.GenRenderbuffer();
+        OpenGL.BindRenderbuffer(RenderbufferTarget.Renderbuffer, colorRbo);
+        OpenGL.RenderbufferStorageMultisample(RenderbufferTarget.Renderbuffer, sampleCount,
+            InternalFormat.Rgba8, width, height);
+        OpenGL.FramebufferRenderbuffer(FramebufferTarget.Framebuffer, FramebufferAttachment.ColorAttachment0,
+            RenderbufferTarget.Renderbuffer, colorRbo);
+
+        var depthStencil = OpenGL.GenRenderbuffer();
+        OpenGL.BindRenderbuffer(RenderbufferTarget.Renderbuffer, depthStencil);
+        OpenGL.RenderbufferStorageMultisample(RenderbufferTarget.Renderbuffer, sampleCount,
+            InternalFormat.Depth24Stencil8, width, height);
+        OpenGL.FramebufferRenderbuffer(FramebufferTarget.Framebuffer, FramebufferAttachment.DepthStencilAttachment,
+            RenderbufferTarget.Renderbuffer, depthStencil);
+
+        if (OpenGL.CheckFramebufferStatus(FramebufferTarget.Framebuffer) != GLEnum.FramebufferComplete)
+            throw new OpenGLException("Multisampled framebuffer incomplete");
+
+        OpenGL.BindRenderbuffer(RenderbufferTarget.Renderbuffer, 0);
         OpenGL.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
 
         EngineStatistics.Increment(EngineStatistics.Type.FrameBuffers);
-        return new Framebuffer(fbo, colorTex, size, format);
+        return new Framebuffer(fbo, resolveFbo, colorTex, colorRbo, depthStencil, size, format);
     }
 
     public void BindFramebuffer(Framebuffer framebuffer)
@@ -328,10 +353,31 @@ public class GraphicsDevice
         OpenGL.Viewport(0, 0, (uint)framebuffer.Size.X, (uint)framebuffer.Size.Y);
     }
 
+    public void ResolveFramebuffer(Framebuffer buffer)
+    {
+        var (w, h) = ((int)buffer.Size.X, (int)buffer.Size.Y);
+        OpenGL.BindFramebuffer(FramebufferTarget.ReadFramebuffer, buffer.Fbo);
+        OpenGL.BindFramebuffer(FramebufferTarget.DrawFramebuffer, buffer.ResolveFbo);
+        OpenGL.BlitFramebuffer(0, 0, w, h, 0, 0, w, h,
+            ClearBufferMask.ColorBufferBit, BlitFramebufferFilter.Nearest);
+        OpenGL.BindFramebuffer(FramebufferTarget.Framebuffer, buffer.Fbo);
+    }
+
     public void UnbindFramebuffer()
     {
         OpenGL.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
         PushViewport();
+    }
+
+    public void DeleteFrameBuffer(Framebuffer buffer)
+    {
+        OpenGL.DeleteFramebuffer(buffer.Fbo);
+        OpenGL.DeleteTexture(buffer.ColorTexture);
+        OpenGL.DeleteRenderbuffer(buffer.DepthStencil);
+        OpenGL.DeleteFramebuffer(buffer.ResolveFbo);
+        OpenGL.DeleteRenderbuffer(buffer.ColorRbo);
+
+        EngineStatistics.Decrement(EngineStatistics.Type.FrameBuffers);
     }
 
     public void BeginStencilMask()
@@ -427,12 +473,6 @@ public class GraphicsDevice
         applyBlendMode(previous);
     }
 
-    public void DeleteFrameBuffer(Framebuffer buffer)
-    {
-        OpenGL.DeleteFramebuffer(buffer.Fbo);
-        OpenGL.DeleteTexture(buffer.ColorTexture);
-        EngineStatistics.Decrement(EngineStatistics.Type.FrameBuffers);
-    }
 
     private void applyBlendMode(BlendMode mode)
     {

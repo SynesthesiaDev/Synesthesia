@@ -83,6 +83,7 @@ public class BufferedContainer : Container2D
 
         renderer2D.PushTarget(buffer!.Value, area);
         base.OnDraw2d();
+        graphicsDevice.ResolveFramebuffer(buffer.Value);
         graphicsDevice.BindTexture(null);
 
         var source = buffer.Value;
@@ -97,6 +98,7 @@ public class BufferedContainer : Container2D
                 renderer2D.SwitchTarget(target);
                 renderer2D.ClearCurrentTarget(); // in the case of shader discaring some pixels, we should clear
                 DrawPass(source, min, size, pass);
+                graphicsDevice.ResolveFramebuffer(target);
 
                 (source, target) = (target, source);
             }

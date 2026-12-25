@@ -169,7 +169,7 @@ public class Renderer2D(GraphicsDevice graphicsDevice) : IRenderer<Vertex2D>
         UpdateShaderMatrix();
 
         GraphicsDevice.OpenGL.ClearColor(0, 0, 0, 0);
-        GraphicsDevice.OpenGL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.StencilBufferBit);
+        GraphicsDevice.OpenGL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.StencilBufferBit | ClearBufferMask.DepthBufferBit);
     }
 
     public void SwitchTarget(Framebuffer target)

@@ -4,13 +4,16 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Silk.NET.OpenGL;
+
 namespace Synesthesia.Engine.Graphics;
 
 [StructLayout(LayoutKind.Auto)]
-public readonly struct Framebuffer(uint fbo, uint colorTexture, Vector2 size, PixelFormat pixelFormat)
-{
-    public readonly uint Fbo = fbo;
-    public readonly uint ColorTexture = colorTexture;
-    public readonly Vector2 Size = size;
-    public readonly PixelFormat PixelFormat = pixelFormat;
-}
+public readonly record struct Framebuffer(
+    uint Fbo,
+    uint ResolveFbo,
+    uint ColorTexture,
+    uint ColorRbo,
+    uint DepthStencil,
+    Vector2 Size,
+    PixelFormat PixelFormat
+);
