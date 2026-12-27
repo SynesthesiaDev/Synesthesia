@@ -18,6 +18,12 @@ public class SoundInstance : IPlaybackAudioControl, IDisposableState
         {
             ObjectDisposedException.ThrowIf(IsDisposed, this);
 
+            if (Sound.PlaybackMode == PlaybackMode.Decoded)
+            {
+                var pcm = Sound.Buffer.PcmData;
+                return Math.Clamp(PcmReader!.Position / (float)pcm.Data.Length, 0f, 1f);
+            }
+
             var length = Bass.ChannelGetLength(StreamHandle);
             var position = Bass.ChannelGetPosition(StreamHandle);
 
@@ -83,21 +89,39 @@ public class SoundInstance : IPlaybackAudioControl, IDisposableState
     public Sound Sound { get; init; }
     public AudioMixer OwningAudioMixer { get; init; }
     public int StreamHandle { get; init; }
+    public PcmReader? PcmReader { get; set; } = null;
 
     public void Seek(double seconds)
     {
         ObjectDisposedException.ThrowIf(IsDisposed, this);
+        seconds = Math.Max(0.0, seconds);
 
-        var bytes = Bass.ChannelSeconds2Bytes(StreamHandle, Math.Max(0.0, seconds));
-        Seek(bytes);
+        if (PcmReader != null)
+        {
+            PcmReader.SeekFrame((long)(seconds * Sound.Buffer.Frequency));
+            flushMixerBuffer();
+            return;
+        }
+
+        Seek(Bass.ChannelSeconds2Bytes(StreamHandle, seconds));
     }
 
     public void Seek(long bytes)
     {
         ObjectDisposedException.ThrowIf(IsDisposed, this);
 
-        Bass.ChannelSetPosition(StreamHandle, bytes);
+        if (PcmReader != null)
+        {
+            // bytes of float PCM -> frames
+            PcmReader.SeekFrame(bytes / (sizeof(float) * Sound.Buffer.Channels));
+            flushMixerBuffer();
+            return;
+        }
+
+        BassMix.ChannelSetPosition(StreamHandle, bytes, PositionFlags.Bytes | PositionFlags.MixerReset);
     }
+
+    private void flushMixerBuffer() => BassMix.ChannelSetPosition(StreamHandle, 0, PositionFlags.Bytes | PositionFlags.MixerReset);
 
     public void Pause()
     {
@@ -105,6 +129,16 @@ public class SoundInstance : IPlaybackAudioControl, IDisposableState
 
         BassMix.ChannelAddFlag(StreamHandle, BassFlags.MixerChanPause);
         IsPaused = true;
+    }
+
+    public void Toggle()
+    {
+        ObjectDisposedException.ThrowIf(IsDisposed, this);
+
+        if (IsPaused)
+            Resume();
+        else
+            Pause();
     }
 
     public void Resume()
@@ -132,7 +166,7 @@ public class SoundInstance : IPlaybackAudioControl, IDisposableState
 
     public void Dispose()
     {
-        if(IsDisposed) return;
+        if (IsDisposed) return;
         IsDisposed = true;
 
         BassMix.MixerRemoveChannel(StreamHandle);

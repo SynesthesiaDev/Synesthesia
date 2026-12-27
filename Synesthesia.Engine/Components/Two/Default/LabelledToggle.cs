@@ -43,7 +43,8 @@ public class LabelledToggle : DisableableDrawable2D
                         Text = Text,
                         Anchor = Anchor.CentreLeft,
                         Origin = Anchor.CentreLeft,
-                        Color = EngineBranding.NEW_TEXT,
+                        Color = EngineBranding.NEW_TEXT.WithOpacity(0.70f),
+
                     },
                     new DefaultToggle
                     {

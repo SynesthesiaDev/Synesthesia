@@ -2,29 +2,26 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using ManagedBass;
-using Synesthesia.Engine.Threading;
 
 namespace Synesthesia.Engine.Audio;
 
-public record DecodedPcm(float[] Data, int Frequency, int Channels, double Length) : IDisposable
+public record DecodedPcm(float[] Data, int Frequency, int Channels, double Length)
+    : IDisposable
 {
     public int SampleHandle { get; private set; }
 
-    public int EnsureSample()
+    public int CreatePcmStream(PcmReader pcmReader)
     {
         if (SampleHandle != 0) return SampleHandle;
 
-        SampleHandle = Bass.CreateSample(Data.Length * sizeof(float), Frequency, Channels, 32, BassFlags.Float | BassFlags.SampleOverrideLongestPlaying);
+        SampleHandle = Bass.CreateStream(Frequency, Channels, BassFlags.Decode | BassFlags.Float, pcmReader.Procedure);
 
-        if (SampleHandle == 0 || !Bass.SampleSetData(SampleHandle, Data))
-            throw new InvalidOperationException($"Failed to create sample: {Bass.LastError}");
-
-        return SampleHandle;
+        return SampleHandle == 0 ? throw new InvalidOperationException($"Failed to create sample: {Bass.LastError}") : SampleHandle;
     }
 
     public static DecodedPcm Decode(byte[] encoded)
     {
-        ThreadSafety.AssertRunningOnAudioThread();
+        // ThreadSafety.AssertRunningOnAudioThread();
 
         int decoder = Bass.CreateStream(encoded, 0, encoded.Length, BassFlags.Decode | BassFlags.Float);
         if (decoder == 0) throw new InvalidOperationException(Bass.LastError.ToString());
@@ -55,5 +52,13 @@ public record DecodedPcm(float[] Data, int Frequency, int Channels, double Lengt
     public void Dispose()
     {
         if (SampleHandle != 0) Bass.SampleFree(SampleHandle);
+    }
+
+    public void Deconstruct(out float[] Data, out int Frequency, out int Channels, out double Length)
+    {
+        Data = this.Data;
+        Frequency = this.Frequency;
+        Channels = this.Channels;
+        Length = this.Length;
     }
 }

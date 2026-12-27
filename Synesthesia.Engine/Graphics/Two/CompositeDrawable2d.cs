@@ -131,12 +131,13 @@ public class CompositeDrawable2D : Drawable2D
         Invalidate(Invalidation.All);
     }
 
-    public void RemoveAllChildren()
+    public void RemoveAllChildren(Drawable2D? except = null)
     {
         lock (ChildrenLock)
         {
             foreach (var child in Children.ToList())
             {
+                if(child == except) continue;
                 InternalChildren.Remove(child);
                 child.Dispose();
             }
@@ -144,6 +145,7 @@ public class CompositeDrawable2D : Drawable2D
 
         Invalidate(Invalidation.All);
     }
+
 
     #endregion
 

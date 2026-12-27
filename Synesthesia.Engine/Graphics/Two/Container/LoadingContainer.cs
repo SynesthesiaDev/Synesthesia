@@ -13,7 +13,7 @@ public abstract class LoadingContainer : Container2D
 
     protected LoadingContainer(Loader loader)
     {
-        subscriber = loader.OnTask.Subscribe(OnTask);
+        subscriber = loader.OnTask.Subscribe(e => OnTask(e));
         finished = loader.AllFinished.Subscribe(_ => OnFinished());
     }
 

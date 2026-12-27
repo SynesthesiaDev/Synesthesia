@@ -12,6 +12,7 @@ using Synesthesia.Engine.Input.Events;
 using Synesthesia.Engine.Timing;
 using Synesthesia.Engine.Util;
 using Synesthesia.Engine.Util.StateManagement;
+using Synesthesia.Utils.Events;
 
 namespace Synesthesia.Engine.Components.Two.Default;
 
@@ -23,6 +24,7 @@ public class DefaultSlidebar : CompositeDrawable2D, ICanBeDisabled
 
     public State<float> Current { get; } = new State<float>(100f);
     public State<bool> Disabled { get; } = new State<bool>(false);
+    public EventDispatcher<float> OnDragged = new EventDispatcher<float>();
 
     public float Min
     {
@@ -188,6 +190,7 @@ public class DefaultSlidebar : CompositeDrawable2D, ICanBeDisabled
         }
 
         Current.Value = finalValue;
+        OnDragged.Dispatch(finalValue);
     }
 
     protected override void LoadComplete()

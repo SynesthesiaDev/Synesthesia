@@ -37,6 +37,9 @@ public class Game
 
     private bool initialized;
 
+    public AudioBus MasterAudioBus = null!;
+    public AudioMixer MasterAudioMixer = null!;
+
     public static readonly EventDispatcher<Type[]> ON_HOT_RELOAD = new EventDispatcher<Type[]>();
     public readonly EventDispatcher<Game> OnInitialized = new EventDispatcher<Game>();
 
@@ -110,6 +113,8 @@ public class Game
     public readonly IResourceStore<Mesh> MeshResourceStore;
 
     public bool IsDebug { get; private set; } = false;
+
+    public readonly IResourceStore<AudioBuffer> AudioBufferResourceStore;
 
     /// <summary>
     /// Primary game class
@@ -217,6 +222,23 @@ public class Game
             .MakeDeferred()
             .Build();
 
+        AudioBufferResourceStore = new ResourceStoreBuilder<AudioBuffer>()
+            .AddLoaders(new Dictionary<string, Func<Stream, string, AudioBuffer>>(StringComparer.Ordinal)
+            {
+                { "mp3", ResourceLoaders.LoadAudio },
+                { "wav", ResourceLoaders.LoadAudio },
+                { "ogg", ResourceLoaders.LoadAudio },
+            })
+            .AddFallback(fallback =>
+            {
+                fallback.AddFileSystemStore("Assets/Audio/");
+                fallback.AddAssemblyStream(AssemblyInfo.ResourceAssembly);
+                //shaderResourceStoreInitializer?.Invoke(fallback);
+            })
+            .MakeCached()
+            .MakeDeferred()
+            .Build();
+
         WindowHost = gameWindowHost;
         InputHandler = new InputHandler(this);
         InputThread = new InputThread();
@@ -226,6 +248,7 @@ public class Game
         DependencyContainer.AddSingleton(this);
         DependencyContainer.AddSingleton(FontResourceStore);
         DependencyContainer.AddSingleton(TextureResourceStore);
+        DependencyContainer.AddSingleton(AudioBufferResourceStore);
         DependencyContainer.AddSingleton(MeshResourceStore);
         DependencyContainer.AddSingleton(ShaderResourceStore);
         DependencyContainer.AddSingleton(InputHandler);
@@ -236,6 +259,15 @@ public class Game
 
         AudioManager = new AudioManager();
         DependencyContainer.AddSingleton(AudioManager);
+
+        AudioManager.Schedule(() =>
+        {
+            MasterAudioBus = AudioManager.CreateBus("Master");
+            MasterAudioMixer = MasterAudioBus.CreateMixer("master");
+
+            // Do not blow up ears
+            MasterAudioBus.Volume = 0.2f;
+        });
 
         WindowHost.Title = windowName;
 

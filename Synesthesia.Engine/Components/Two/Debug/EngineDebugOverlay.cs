@@ -29,6 +29,10 @@ public class EngineDebugOverlay : CompositeDrawable2D
         .AddKeyboard(Key.F2, Key.LControl)
         .Build();
 
+    private readonly PlatformActionBinding toggleAudioLevels = new ActionBindingBuilder()
+        .AddKeyboard(Key.F3, Key.LControl)
+        .Build();
+
     private Dictionary<PlatformActionBinding, EngineDebugElement> engineDebugElements = [];
 
     protected internal override void OnUpdate(FrameInfo frameInfo)
@@ -39,6 +43,7 @@ public class EngineDebugOverlay : CompositeDrawable2D
 
     private FrameCounter frameCounter = null!;
     private StatisticsPanel statisticsPanel = null!;
+    private AudioLevels audioLevels = null!;
     private DebugPopup debugPopup = null!;
     private readonly int offset = OverlayAnchor.HasFlagFast(Anchor.Left) ? 10 : -10;
 
@@ -64,6 +69,19 @@ public class EngineDebugOverlay : CompositeDrawable2D
             if (IsLoaded)
             {
                 statisticsPanel.Visible = value;
+            }
+        }
+    } = false;
+
+    public bool AudioLevelsVisible
+    {
+        get => IsLoaded ? audioLevels.Visible : field;
+        set
+        {
+            field = value;
+            if (IsLoaded)
+            {
+                audioLevels.Visible = value;
             }
         }
     } = false;
@@ -102,6 +120,13 @@ public class EngineDebugOverlay : CompositeDrawable2D
                                 Anchor = Anchor.TopLeft,
                                 Origin = Anchor.TopLeft,
                             },
+                            audioLevels = new AudioLevels
+                            {
+                                Visible = AudioLevelsVisible,
+                                Anchor = Anchor.TopLeft,
+                                Origin = Anchor.TopLeft,
+                            }
+
                         ],
                     },
                 ],
@@ -125,7 +150,8 @@ public class EngineDebugOverlay : CompositeDrawable2D
         engineDebugElements = Maps.Of<PlatformActionBinding, EngineDebugElement>
         (
             (toggleFrameCounter, frameCounter),
-            (toggleStatisticsPanel, statisticsPanel)
+            (toggleStatisticsPanel, statisticsPanel),
+            (toggleAudioLevels, audioLevels)
         );
 
         foreach (var (binding, _) in engineDebugElements)
@@ -138,6 +164,7 @@ public class EngineDebugOverlay : CompositeDrawable2D
     {
         toggleFrameCounter.Dispose();
         toggleStatisticsPanel.Dispose();
+        toggleAudioLevels.Dispose();
         base.Dispose(isDisposing);
     }
 
@@ -154,8 +181,8 @@ public class EngineDebugOverlay : CompositeDrawable2D
         else
         {
             drawable.Visible = true;
-            drawable.FadeTo(1f, toggle_animation_length, toggle_animation_easing);
-            drawable.ScaleTo(new Vector2(1f), toggle_animation_length, toggle_animation_easing);
+            drawable.FadeFromTo(0f, 1f, toggle_animation_length, toggle_animation_easing);
+            drawable.ScaleFromTo(new Vector2(1f, 0f), new Vector2(1f), toggle_animation_length, toggle_animation_easing);
         }
 
         return true;

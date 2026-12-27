@@ -43,7 +43,7 @@ public abstract class BassAudioHandler : IAudioControl
 
             float maxL = 0f, maxR = 0f;
 
-            // Audio is two 32-bit ints interleaved
+            // two 32-bit ints interleaved
             for (int i = 0; i + 1 < samples.Length; i += 2)
             {
                 var l = MathF.Abs(samples[i]);

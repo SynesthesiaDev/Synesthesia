@@ -18,6 +18,7 @@ public class InternalGameContainer2D : CompositeDrawable2D
         {
             var frameCounterVisible = debugOverlay.FrameCounterVisible;
             var statisticsPaneLVisible = debugOverlay.StatisticsPanelVisible;
+            var audioLevelsVisible = debugOverlay.AudioLevelsVisible;
             debugOverlay.Dispose();
 
             AddChild(debugOverlay = new EngineDebugOverlay
@@ -25,6 +26,7 @@ public class InternalGameContainer2D : CompositeDrawable2D
                 RelativeSizeAxes = Axes.Both,
                 FrameCounterVisible = frameCounterVisible,
                 StatisticsPanelVisible = statisticsPaneLVisible,
+                AudioLevelsVisible = audioLevelsVisible,
             });
 
             debugOverlay.PushPopup("Apply Hot Reload Changes", $"{types.Length} classes swapped");

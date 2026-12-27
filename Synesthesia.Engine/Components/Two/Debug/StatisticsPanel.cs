@@ -11,6 +11,7 @@ using Synesthesia.Engine.Graphics.Two;
 using Synesthesia.Engine.Graphics.Two.Container;
 using Synesthesia.Engine.Graphics.Two.Text;
 using Synesthesia.Engine.Input.Events;
+using Synesthesia.Engine.Threading.Threads;
 using Synesthesia.Engine.Timing;
 using Synesthesia.Engine.Util;
 using Synesthesia.Engine.Util.Statistics;
@@ -57,6 +58,7 @@ public class StatisticsPanel : EngineDebugElement
         new EngineStatisticLine(EngineStatistics.Type.AudioBuses),
         new EngineStatisticLine(EngineStatistics.Type.AudioMixers),
         new EngineStatisticLine(EngineStatistics.Type.PlayingSounds),
+        new DoubleStatisticsLine("BASS CPU %", () => AudioThread.CpuUsage),
         new Spacer(),
         new EngineStatisticLine(EngineStatistics.Type.TextureAtlases),
         //new EngineStatisticLine(EngineStatistics.Type.FontAtlases),
@@ -93,7 +95,7 @@ public class StatisticsPanel : EngineDebugElement
                         Origin = Anchor.Centre,
                         Children = [..statistics.ToList()],
                         Direction = Direction.Vertical
-                    }
+                    },
                 ]
             },
         ];
@@ -181,6 +183,62 @@ public class StatisticsPanel : EngineDebugElement
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void updateText(long value)
+        {
+            formatBuffer.Clear();
+            formatBuffer.AppendFormat("{0:##,##0}", value);
+            valueText.Text = formatBuffer.ToString();
+        }
+    }
+
+    private class DoubleStatisticsLine(string name, Func<double> valueSource) : Line
+    {
+        private readonly StringBuilder formatBuffer = new(16);
+
+        private double lastValue = double.MinValue;
+        private Text2D valueText = null!;
+
+        protected override void OnLoading()
+        {
+            Size = new Vector2(270, 20);
+            Children =
+            [
+                new Text2D
+                {
+                    Anchor = Anchor.CentreLeft,
+                    Origin = Anchor.CentreLeft,
+                    Text = name,
+                    Color = EngineBranding.TEXT1,
+                },
+                valueText = new Text2D
+                {
+                    Anchor = Anchor.CentreRight,
+                    Origin = Anchor.CentreRight,
+                    Text = string.Empty,
+                    Color = EngineBranding.TEXT2,
+                },
+            ];
+        }
+
+        private ThrottledUpdater statUpdater = new(32);
+
+        protected internal override void OnUpdate(FrameInfo frameInfo)
+        {
+            if (statUpdater.TryUpdate(frameInfo.Delta))
+            {
+                var currentValue = valueSource();
+
+                if (currentValue != lastValue)
+                {
+                    lastValue = currentValue;
+                    updateText(currentValue);
+                }
+            }
+
+            base.OnUpdate(frameInfo);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void updateText(double value)
         {
             formatBuffer.Clear();
             formatBuffer.AppendFormat("{0:##,##0}", value);

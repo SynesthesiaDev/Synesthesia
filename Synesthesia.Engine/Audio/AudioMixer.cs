@@ -3,14 +3,14 @@
 
 using ManagedBass;
 using ManagedBass.Mix;
-using Synesthesia.Engine.Util;
+using Synesthesia.Engine.Logging;
 using Synesthesia.Engine.Util.Pooling;
 using Synesthesia.Engine.Util.Statistics;
 using Synesthesia.Utils.Extensions;
 
 namespace Synesthesia.Engine.Audio;
 
-public class AudioMixer : BassAudioHandler, IHasAudioHandle, IDisposableState
+public class AudioMixer : BassAudioHandler, IHasAudioHandle, IDisposable
 {
     public bool IsDisposed { get; private set; }
 
@@ -83,7 +83,7 @@ public class AudioMixer : BassAudioHandler, IHasAudioHandle, IDisposableState
                 if (Bass.ChannelIsActive(instance.StreamHandle) != PlaybackState.Stopped) continue;
 
                 activeInstances.Remove(instance);
-                instance.Dispose();
+                //instance.Dispose(); //TODO Should this be disposing itself?
             }
         }
         finally
@@ -182,9 +182,10 @@ public class AudioMixer : BassAudioHandler, IHasAudioHandle, IDisposableState
         int streamHandle;
         bool isSampleChannel = sound.PlaybackMode == PlaybackMode.Decoded;
 
+        PcmReader? pcmReader = null;
         if (isSampleChannel)
         {
-            streamHandle = Bass.SampleGetChannel(sound.Buffer.PcmData.EnsureSample(), BassFlags.Decode);
+            streamHandle = sound.Buffer.PcmData.CreatePcmStream(pcmReader = new PcmReader(sound.Buffer.PcmData, false));
         }
         else
         {
@@ -197,6 +198,7 @@ public class AudioMixer : BassAudioHandler, IHasAudioHandle, IDisposableState
 
         if (sound.Looping) Bass.ChannelFlags(streamHandle, BassFlags.Loop, BassFlags.Loop);
 
+        Logger.Verbose($"Sound: {sound}");
         if (!BassMix.MixerAddChannel(MixdownHandle, streamHandle, BassFlags.Default))
         {
             Bass.StreamFree(streamHandle);
@@ -207,6 +209,7 @@ public class AudioMixer : BassAudioHandler, IHasAudioHandle, IDisposableState
 
         instance.Volume = volume;
         instance.Pitch = pitch;
+        instance.PcmReader = pcmReader;
 
         activeInstances.Add(instance);
 

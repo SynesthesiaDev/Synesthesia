@@ -2,6 +2,7 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using System.Numerics;
+using Synesthesia.Engine.Audio;
 using Synesthesia.Engine.Graphics.Layout;
 using Synesthesia.Engine.Graphics.Two.Container;
 using Synesthesia.Engine.Graphics.Two.Text;
@@ -85,7 +86,7 @@ public class LabelledSlidebar : DisableableDrawable2D
                         Text = Text,
                         Anchor = Anchor.CentreLeft,
                         Origin = Anchor.CentreLeft,
-                        Color = EngineBranding.NEW_TEXT,
+                        Color = EngineBranding.NEW_TEXT.WithOpacity(0.70f),
                     },
 
                     new FillFlowContainer2D
@@ -100,7 +101,7 @@ public class LabelledSlidebar : DisableableDrawable2D
                             valueText = new Text2D
                             {
                                 Text = $"{Current.Value}",
-                                Color = EngineBranding.NEW_TEXT,
+                                Color = EngineBranding.NEW_TEXT_HIGHLIGHT,
                                 Anchor = Anchor.CentreLeft,
                                 Origin = Anchor.CentreLeft,
                                 Weight = FontWeight.Bold,
@@ -128,6 +129,8 @@ public class LabelledSlidebar : DisableableDrawable2D
         {
             valueText.Text = $"{e.NewValue}";
         });
+
+
         base.LoadComplete();
     }
 

@@ -18,8 +18,8 @@ public class Loader
     public long TasksFinished { get; private set; }
     public long TasksTotal { get; private set; }
 
-    public EventDispatcher<LoadTask> OnTask = new EventDispatcher<LoadTask>();
-    public EventDispatcher<Nothing> AllFinished = new EventDispatcher<Nothing>();
+    public readonly EventDispatcher<LoadTask> OnTask = new EventDispatcher<LoadTask>();
+    public readonly EventDispatcher<Nothing> AllFinished = new EventDispatcher<Nothing>();
 
     public void Load<T>(T drawable, Action<T>? finished = null, bool showProgress = true) where T : Drawable
     {
@@ -70,6 +70,7 @@ public class Loader
                     task.Perform.Invoke();
                     sw.Stop();
                     Logger.Verbose($"'{task.Name}' took {sw.ElapsedMilliseconds}ms.", Logger.Runtime);
+                    TasksFinished++;
                 }
             }
             catch (Exception e)

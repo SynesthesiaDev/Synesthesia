@@ -8,7 +8,7 @@ namespace Synesthesia.Engine.Audio;
 
 public record Sound(AudioBuffer Buffer) : INamedResource
 {
-    public double Length = Buffer.Length;
+    public double Length => Buffer.Length;
 
     public PlaybackMode PlaybackMode { get; set; } = PlaybackMode.Decoded;
 

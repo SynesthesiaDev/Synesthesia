@@ -3,13 +3,16 @@
 
 using System.Text;
 using FreeTypeSharp;
+using ManagedBass;
 using Silk.NET.OpenGL;
 using StbImageSharp;
 using Synesthesia.Common.Utils;
+using Synesthesia.Engine.Audio;
 using Synesthesia.Engine.Extensions;
 using Synesthesia.Engine.Graphics;
 using Synesthesia.Engine.Graphics.Textures;
 using Synesthesia.Engine.Graphics.Three;
+using Synesthesia.Engine.Logging;
 using Synesthesia.Parsers.Model;
 using Synesthesia.Utils.Extensions;
 using Shader = Synesthesia.Engine.Graphics.Shader;
@@ -87,6 +90,29 @@ public static class ResourceLoaders
     {
         var font = Font.BINARY_CODEC.Read(stream.ToByteBuffer());
         return font;
+    }
+
+    public static AudioBuffer LoadAudio(Stream stream, string name)
+    {
+        var data = StreamExtensions.ToByteArray(stream);
+
+        var probe = Bass.CreateStream(data, 0, data.Length, BassFlags.Decode | BassFlags.Float | BassFlags.Prescan);
+        if (probe == 0)
+            throw new InvalidOperationException($"Failed to read audio '{name}': {Bass.LastError}");
+
+        try
+        {
+            Bass.ChannelGetInfo(probe, out var info);
+            var bytes = Bass.ChannelGetLength(probe);
+            var seconds = Bass.ChannelBytes2Seconds(probe, bytes);
+
+            Logger.Debug($"{name}: stream bytes={data.Length}, len={bytes}, sec={seconds}, freq={info.Frequency}, ch={info.Channels}");
+            return new AudioBuffer(name, data, info.Frequency, info.Channels, (int)seconds);
+        }
+        finally
+        {
+            Bass.StreamFree(probe);
+        }
     }
 
     public static Font LoadFont(Stream stream, string name)

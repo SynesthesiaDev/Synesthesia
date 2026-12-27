@@ -22,7 +22,6 @@ namespace Synesthesia.Demo;
 internal static class Demo
 {
     private static DemoContainer demoContainer = null!;
-    private static DefaultLoadingScreen loading = null!;
     private static List<Type> demos = [];
 
     public static DemoConfig CurrentConfig => CONFIG.Current;
@@ -40,7 +39,11 @@ internal static class Demo
 
         game.Loader.Push("Load Config", () => CONFIG.Load());
         game.Loader.Push("Find Demos", () => demos.AddRange(Reflection.FindClassesWithAttribute<DemoSceneDrawable2D, DemoSceneConstructor>()));
-        game.Loader.Push("Pre-load demo assets", () => game.TextureResourceStore.Get("Synesthesia.Resources.Textures.BG.jpg"));
+        game.Loader.Push("Pre-load demo assets", () =>
+        {
+            game.TextureResourceStore.Get("Synesthesia.Resources.Textures.BG.jpg").EnqueueUpload();
+            game.AudioBufferResourceStore.Get("Synesthesia.Resources.Audio.ghost.mp3");
+        });
         game.Loader.Push("Pre-load demo shaders", () => game.ShaderResourceStore.Get("Synesthesia.Resources.Shaders.Two.blur.glsl"));
         game.Loader.Load(demoContainer = new DemoContainer { Alpha = 0f, RelativeSizeAxes = Axes.Both });
 
@@ -50,7 +53,7 @@ internal static class Demo
         {
             game.DrawableScene2D.Children =
             [
-                loading = new DefaultLoadingScreen(game.Loader)
+                new DefaultLoadingScreen(game.Loader)
                 {
                     RelativeSizeAxes = Axes.Both,
                 },
@@ -167,7 +170,7 @@ internal static class Demo
                 return;
             }
 
-            ;
+
             demoSceneContainer.RemoveAllChildren();
             // demoSceneContainer.AddChild(new Box2D()
             // {

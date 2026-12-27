@@ -15,6 +15,7 @@ using Synesthesia.Engine.Threading.Threads;
 using Synesthesia.Engine.Util.Statistics;
 using Synesthesia.Utils;
 using System.Runtime.InteropServices;
+using Synesthesia.Engine.Resources.Stores;
 
 namespace Synesthesia.Engine.Audio;
 
@@ -100,7 +101,7 @@ public class AudioManager : BassAudioHandler, IHasAudioHandle
 
     #region Command Queue
 
-    private void flushCommandQueue()
+    public void FlushCommandQueue()
     {
         while (commandQueue.TryDequeue(out var action))
         {
@@ -129,8 +130,9 @@ public class AudioManager : BassAudioHandler, IHasAudioHandle
         if (!initialized) CurrentAudioDevice = AudioDevices[bass_default_device];
 
         ensureMasterInitialized();
-        flushCommandQueue();
+        FlushCommandQueue();
         initialized = true;
+        ((DeferredResourceStore<AudioBuffer>)DependencyContainer.Get<Game>().AudioBufferResourceStore).Unlock();
         Logger.Debug($"BASS Initialized", Logger.Audio);
     }
 
