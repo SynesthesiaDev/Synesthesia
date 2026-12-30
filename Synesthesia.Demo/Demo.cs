@@ -116,28 +116,35 @@ internal static class Demo
                                     Color = EngineBranding.NEW_BACKGROUND
                                 },
 
-                                demosContainer = new FillFlowContainer2D
+                                new ScrollableContainer
                                 {
-                                    Anchor = Anchor.TopCentre,
-                                    Origin = Anchor.TopCentre,
-                                    AutoSizeAxes = Axes.Both,
-                                    Spacing = 10f,
-                                    Y = 10,
-                                    Children =
+                                    RelativeSizeAxes = Axes.Both,
+                                    ScrollContent =
                                     [
-                                        new DefaultButton
+                                        demosContainer = new FillFlowContainer2D
                                         {
-                                            Text = "Clear",
-                                            Size = button_size,
-                                            Style = DefaultComponentColors.PRIMARY,
-                                            FontSize = 16,
-                                            OnClick = () =>
-                                            {
-                                                setDemo(null, null);
-                                            }
-                                        }
+                                            Anchor = Anchor.TopCentre,
+                                            Origin = Anchor.TopCentre,
+                                            AutoSizeAxes = Axes.Both,
+                                            Spacing = 10f,
+                                            Y = 10,
+                                            Children =
+                                            [
+                                                new DefaultButton
+                                                {
+                                                    Text = "Clear",
+                                                    Size = button_size,
+                                                    Style = DefaultComponentColors.PRIMARY,
+                                                    FontSize = 16,
+                                                    OnClick = () =>
+                                                    {
+                                                        setDemo(null, null);
+                                                    }
+                                                }
+                                            ]
+                                        },
                                     ]
-                                },
+                                }
                             ]
                         },
 

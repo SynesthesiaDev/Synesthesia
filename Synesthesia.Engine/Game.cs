@@ -110,12 +110,6 @@ public class Game
 
     public DrawableScene3D DrawableScene3D { get; } = new DrawableScene3D();
 
-    public readonly IResourceStore<Mesh> MeshResourceStore;
-
-    public bool IsDebug { get; private set; } = false;
-
-    public readonly IResourceStore<AudioBuffer> AudioBufferResourceStore;
-
     /// <summary>
     /// Primary game class
     /// </summary>
@@ -262,6 +256,7 @@ public class Game
 
         AudioManager.Schedule(() =>
         {
+
             MasterAudioBus = AudioManager.CreateBus("Master");
             MasterAudioMixer = MasterAudioBus.CreateMixer("master");
 
@@ -274,11 +269,12 @@ public class Game
         //Note: RenderThread is registered as a dependency after initialization of IWindowHost
     }
 
-    /// <summary>
-    /// Initializes Render, Update, Audio, and Input threads and creates the game window
-    /// </summary>
-    /// <threadsafety>Function should be called on the main STA thread</threadsafety>
-    /// <exception cref="InvalidOperationException"></exception>
+    public readonly IResourceStore<Mesh> MeshResourceStore;
+
+    public bool IsDebug { get; private set; } = false;
+
+    public readonly IResourceStore<AudioBuffer> AudioBufferResourceStore;
+
     public void Run()
     {
         try

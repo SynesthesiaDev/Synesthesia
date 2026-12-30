@@ -4,6 +4,7 @@
 using System.Numerics;
 using Synesthesia.Engine;
 using Synesthesia.Engine.Audio;
+using Synesthesia.Engine.Audio.Effects;
 using Synesthesia.Engine.Components.Two.Debug;
 using Synesthesia.Engine.Components.Two.Default;
 using Synesthesia.Engine.Dependency;
@@ -37,6 +38,10 @@ public class AudioDemo : DemoSceneDrawable2D
     private readonly State<float> panning = new State<float>(0f);
     private readonly State<float> pitch = new State<float>(1f);
     private readonly State<bool> wasapi = new State<bool>(true);
+    private readonly State<float> lowpass = new State<float>(LowpassAudioEffect.MAX_LOWPASS_CUTOFF_HZ);
+    private readonly State<float> highpass = new State<float>(0f);
+    private LowpassAudioEffect? lowpassEffect;
+    private HighpassAudioEffect? highpassEffect;
 
     protected override void OnLoading()
     {
@@ -105,6 +110,24 @@ public class AudioDemo : DemoSceneDrawable2D
                         Max = 2f,
                         Precision = 0.01f,
                     },
+                    new LabelledSlidebar
+                    {
+                        Text = "Lowpass Filter",
+                        Size = button_size,
+                        Current = { Ref = lowpass },
+                        Min = 0f,
+                        Max = LowpassAudioEffect.MAX_LOWPASS_CUTOFF_HZ,
+                        Precision = 1f,
+                    },
+                    new LabelledSlidebar
+                    {
+                        Text = "Highpass Filter",
+                        Size = button_size,
+                        Current = { Ref = highpass },
+                        Min = 0f,
+                        Max = HighpassAudioEffect.MAX_HIGHPASS_CUTOFF_HZ,
+                        Precision = 1f,
+                    },
                     new LabelledToggle
                     {
                         Text = "Use WASAPI (realtime audio)",
@@ -145,6 +168,10 @@ public class AudioDemo : DemoSceneDrawable2D
             if (playing)
             {
                 instance = master.Play(sound, volume.Value);
+                master.AddEffect(lowpassEffect = new LowpassAudioEffect(0f));
+                master.AddEffect(highpassEffect = new HighpassAudioEffect(0f));
+                lowpassEffect.Cutoff.BindTo(lowpass);
+                highpassEffect.Cutoff.BindTo(highpass);
             }
         }
         else
@@ -167,12 +194,16 @@ public class AudioDemo : DemoSceneDrawable2D
     {
         instance?.Stop();
 
+        lowpass.Dispose();
+        highpass.Dispose();
+        wasapi.Dispose();
         progress.Dispose();
         volume.Dispose();
         panning.Dispose();
         pitch.Dispose();
         instance?.Dispose();
         sound.Dispose();
+        master.RemoveAndDisposeAllEffects();
 
         base.Dispose(isDisposing);
     }

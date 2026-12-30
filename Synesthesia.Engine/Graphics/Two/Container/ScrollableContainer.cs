@@ -14,13 +14,13 @@ namespace Synesthesia.Engine.Graphics.Two.Container;
 public class ScrollableContainer : Container2D
 {
     private const int scrollbar_container_width = 10;
-    private const float layout_buffer = 10f;
+    private const float layout_buffer = 20f;
 
     public Direction ScrollDirection { get; set; } = Direction.Vertical;
 
     public readonly float ScrollDistance = 80;
 
-    private readonly State<double> currentScrollPosition = new(0.0);//TODO add clamp
+    private readonly State<double> currentScrollPosition = new(0.0);
 
     public double ScrollPosition
     {
@@ -106,8 +106,8 @@ public class ScrollableContainer : Container2D
         {
             var contentSize = scrollableContainer.GetChildrenSize();
             return ScrollDirection == Direction.Vertical
-                ? Math.Max(0.0, contentSize.Y - Size.Y)
-                : Math.Max(0.0, (contentSize.X + layout_buffer) - Size.X);
+                ? Math.Max(0.0, contentSize.Y + layout_buffer - Size.Y)
+                : Math.Max(0.0, contentSize.X + layout_buffer - Size.X);
         }
     }
 
@@ -120,6 +120,8 @@ public class ScrollableContainer : Container2D
             var newPosition = ScrollDirection == Direction.Vertical
                 ? new Vector2(0f, -(float)scrollValue)
                 : new Vector2(-(float)scrollValue, 0f);
+            //
+            // scrollableContainer.MoveTo(newPosition, 10, Easing.Linear);
         });
     }
 
@@ -139,7 +141,7 @@ public class ScrollableContainer : Container2D
             ? new Vector2(0f, -(float)currentScrollPosition.Value)
             : new Vector2(-(float)currentScrollPosition.Value, 0f);
 
-        if (Vector2.Distance(scrollableContainer.Position, targetPos) > 0.1f)
+        if (Vector2.Distance(scrollableContainer.Position, targetPos) > 0.01f)
         {
             scrollableContainer.Position = Transforms.VECTOR2.GetValueAt(
                 frameInfo.Delta.ToFloat(),
@@ -160,7 +162,7 @@ public class ScrollableContainer : Container2D
 
     public void ResetScrollPosition() => ScrollTo(0.0);
 
-    public void ScrollBy(double amount, int animationLenght = 350) => ScrollTo(currentScrollPosition.Value + amount, animationLenght);
+    public void ScrollBy(double amount, int animationLength = 350) => ScrollTo(currentScrollPosition.Value + amount, animationLength);
 
     public double MaxScrollPosition => extent;
 

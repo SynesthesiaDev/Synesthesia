@@ -2,15 +2,15 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using System.Numerics;
-using Synesthesia.Engine.Graphics;
 using Synesthesia.Engine.Graphics.Layout;
+using Synesthesia.Engine.Graphics.Textures;
 using Synesthesia.Engine.Graphics.Two;
 using Synesthesia.Engine.Physics.Two;
 using Synesthesia.Utils.Extensions;
 
 namespace Synesthesia.Demo.TopDownPhysics;
 
-public class LittlePhysicsGuy(Color? color = null) : CompositeDrawable2D, IHasPhysics2D, IHasCollision2D
+public class LittlePhysicsGuy(string texture) : CompositeDrawable2D, IHasPhysics2D, IHasCollision2D
 {
     public Vector2 Velocity { get; set; }
     public Vector2 MaxVelocity { get; set; } = new Vector2(400f);
@@ -27,7 +27,8 @@ public class LittlePhysicsGuy(Color? color = null) : CompositeDrawable2D, IHasPh
             new Box2D
             {
                 RelativeSizeAxes = Axes.Both,
-                Color = color ?? Color.White
+                ResolvedTexture = texture,
+                TextureFilterMode = TextureFilterMode.Nearest
             }
         ];
         base.OnLoading();

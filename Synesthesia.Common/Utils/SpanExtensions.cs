@@ -3,6 +3,7 @@
 
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using Synesthesia.Utils.Randomness;
 
 namespace Synesthesia.Common.Utils;
 
@@ -25,4 +26,7 @@ public static class SpanExtensions
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IndexedEnumerator<T> GetEnumerator() => this;
     }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static T Random<T>(this T[] array) => array[Rng.RandomInt(0, array.Length - 1)];
 }

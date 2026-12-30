@@ -6,6 +6,7 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using Faster.Map.Core;
 using Synesthesia.Engine.Util.Statistics;
+using Synesthesia.Utils.Randomness;
 
 namespace Synesthesia.Engine.Graphics;
 
@@ -40,6 +41,11 @@ public readonly struct Color : IEquatable<Color>
     public int ToArgb()
     {
         return (int)(uint)(A * (double)byte.MaxValue) << 24 | (int)(uint)(R * (double)byte.MaxValue) << 16 /*0x10*/ | (int)(uint)((double)G * byte.MaxValue) << 8 | (int)(uint)((double)B * byte.MaxValue);
+    }
+
+    public static Color Random()
+    {
+        return new Color(Rng.RandomFloat(0f, 1f), Rng.RandomFloat(0f, 1f), Rng.RandomFloat(0f, 1f), 1f);
     }
 
     //abgr in memory (Little Endian) for shaders
@@ -189,6 +195,8 @@ public readonly struct Color : IEquatable<Color>
         EngineStatistics.Increment(EngineStatistics.Type.ColorCacheSize);
         return color;
     }
+
+    public Gradient ToGradient() => Gradient.Single(this);
 
     public string ToHex(bool alwaysOutputAlpha = false)
     {

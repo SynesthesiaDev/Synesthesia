@@ -3,6 +3,7 @@
 
 using ManagedBass;
 using ManagedBass.Mix;
+using Synesthesia.Engine.Audio.Effects;
 using Synesthesia.Engine.Logging;
 using Synesthesia.Engine.Util.Pooling;
 using Synesthesia.Engine.Util.Statistics;
@@ -154,6 +155,25 @@ public class AudioMixer : BassAudioHandler, IHasAudioHandle, IDisposable
         effect.AttachTo(this);
 
         activeEffects[effect] = effect.GetAudioHandle();
+    }
+
+    public void RemoveAllEffects()
+    {
+        foreach (var effect in activeEffects.Keys)
+        {
+            activeEffects.Remove(effect);
+            effect.Detach();
+        }
+    }
+
+    public void RemoveAndDisposeAllEffects()
+    {
+        foreach (var effect in activeEffects.Keys)
+        {
+            activeEffects.Remove(effect);
+            effect.Detach();
+            effect.Dispose();
+        }
     }
 
     public void RemoveEffect(IAudioEffect effect)

@@ -5,19 +5,18 @@ using System.Numerics;
 using Synesthesia.Engine;
 using Synesthesia.Engine.Dependency;
 using Synesthesia.Engine.Extensions;
-using Synesthesia.Engine.Graphics;
 using Synesthesia.Engine.Graphics.Layout;
-using Synesthesia.Engine.Graphics.Two;
 using Synesthesia.Engine.Input;
 using Synesthesia.Engine.Physics.Two;
 using Synesthesia.Engine.Timing;
 
 namespace Synesthesia.Demo.TopDownPhysics;
 
-public class SideScrollerTest : CompositeDrawable2D
+[DemoSceneConstructor]
+public class SideScrollerTest : DemoSceneDrawable2D
 {
     private LittlePhysicsGuy guy = null!;
-    private const float velocity_modifier = 900.0f;
+    private const float velocity_modifier = 1900.0f;
 
     [Injected]
     private Game game = null!;
@@ -32,7 +31,7 @@ public class SideScrollerTest : CompositeDrawable2D
                 CollisionSolver = TestAABBSolver.INSTANCE,
                 PhysicsSolver = new SideScrollingPhysicsSolver
                 {
-                    Gravity = new Vector2(0, 1600f)
+                    Gravity = new Vector2(0, 4000f)
                 },
                 Children =
                 [
@@ -43,25 +42,25 @@ public class SideScrollerTest : CompositeDrawable2D
                         Size = new Vector2(500, 30),
                         Y = 400f
                     },
-                    guy = new LittlePhysicsGuy(Color.FromHex("#ff85c0"))
+                    guy = new LittlePhysicsGuy("Synesthesia.Resources.Textures.guy.png")
                     {
                         Anchor = Anchor.Centre,
                         Origin = Anchor.Centre,
-                        Size = new Vector2(32)
+                        Size = new Vector2(16 * 6, 25 * 6)
                     },
-                    new LittlePhysicsGuy
+                    new LittlePhysicsGuy("Synesthesia.Resources.Textures.box.png")
                     {
                         Anchor = Anchor.Centre,
                         Origin = Anchor.Centre,
                         X = 100,
-                        Size = new Vector2(32)
+                        Size = new Vector2(16 * 6)
                     },
-                    new LittlePhysicsGuy
+                    new LittlePhysicsGuy("Synesthesia.Resources.Textures.box.png")
                     {
                         Anchor = Anchor.Centre,
                         Origin = Anchor.Centre,
                         X = -100,
-                        Size = new Vector2(32)
+                        Size = new Vector2(16 * 6)
                     }
                 ]
             }
@@ -81,4 +80,6 @@ public class SideScrollerTest : CompositeDrawable2D
 
         base.OnUpdate(frameInfo);
     }
+
+
 }

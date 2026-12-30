@@ -21,8 +21,6 @@ public record DecodedPcm(float[] Data, int Frequency, int Channels, double Lengt
 
     public static DecodedPcm Decode(byte[] encoded)
     {
-        // ThreadSafety.AssertRunningOnAudioThread();
-
         int decoder = Bass.CreateStream(encoded, 0, encoded.Length, BassFlags.Decode | BassFlags.Float);
         if (decoder == 0) throw new InvalidOperationException(Bass.LastError.ToString());
 
