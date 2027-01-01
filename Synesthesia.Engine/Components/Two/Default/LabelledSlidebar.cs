@@ -8,6 +8,7 @@ using Synesthesia.Engine.Graphics.Two.Text;
 using Synesthesia.Engine.Input.Events;
 using Synesthesia.Engine.Util;
 using Synesthesia.Engine.Util.StateManagement;
+using Synesthesia.Localization;
 
 namespace Synesthesia.Engine.Components.Two.Default;
 
@@ -15,7 +16,7 @@ public class LabelledSlidebar : DisableableDrawable2D
 {
     public readonly State<float> Current = new State<float>(defaultValue: 0f);
 
-    public string Text
+    public LocalizableString Text
     {
         get => IsLoaded ? text.ResolvedText : field;
         set

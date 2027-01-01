@@ -9,7 +9,9 @@ using Synesthesia.Engine.Graphics;
 using Synesthesia.Engine.Graphics.Layout;
 using Synesthesia.Engine.Graphics.Two;
 using Synesthesia.Engine.Graphics.Two.Container;
+using Synesthesia.Engine.Graphics.Two.Text;
 using Synesthesia.Engine.Logging;
+using Synesthesia.Engine.Platform.Host;
 using Synesthesia.Engine.Util;
 using Synesthesia.Utils.Tasks;
 using SynesthesiaDev.ConfigLibrary;
@@ -36,50 +38,68 @@ internal static class Demo
     private static void Main(string[] _)
     {
         var game = new GameBuilder()
-            .AddLocale("cs", "Synesthesia.Resources.Localization.cs.synx")
-            .AddLocale("es", "Synesthesia.Resources.Localization.es.synx")
-            .AddLocale("id", "Synesthesia.Resources.Localization.id.synx")
+            .SetWindowName("My first game!")
+            .SetWindowHost(new SDL3WindowHost())
             .Build();
-
-        game.Loader.Push("Load Config", () => CONFIG.Load());
-        game.Loader.Push("Find Demos", () => demos.AddRange(Reflection.FindClassesWithAttribute<DemoSceneDrawable2D, DemoSceneConstructor>()));
-        game.Loader.Push("Pre-load demo assets", () =>
-        {
-            game.TextureResourceStore.Get("Synesthesia.Resources.Textures.BG.jpg").EnqueueUpload();
-            game.AudioBufferResourceStore.Get("Synesthesia.Resources.Audio.ghost.mp3");
-        });
-        game.Loader.Push("Pre-load demo shaders", () => game.ShaderResourceStore.Get("Synesthesia.Resources.Shaders.Two.blur.glsl"));
-        game.Loader.Load(demoContainer = new DemoContainer { Alpha = 0f, RelativeSizeAxes = Axes.Both });
-
-        EngineDebugOverlay.OverlayAnchor = Anchor.TopRight;
 
         game.OnInitialized.Subscribe(_ =>
         {
             game.DrawableScene2D.Children =
             [
-                new DefaultLoadingScreen(game.Loader)
+                new Text2D
+                {
+                    Text = "Hello, World!",
+                    Anchor = Anchor.Centre,
+                    Origin = Anchor.Centre,
+                }
+            ];
+        });
+
+        var demoGame = new GameBuilder()
+            .AddLocale("cs", "Synesthesia.Resources.Localization.cs.synx")
+            .AddLocale("es", "Synesthesia.Resources.Localization.es.synx")
+            .AddLocale("id", "Synesthesia.Resources.Localization.id.synx")
+            .Build();
+
+        demoGame.Loader.Push("Load Config", () => CONFIG.Load());
+        demoGame.Loader.Push("Find Demos", () => demos.AddRange(Reflection.FindClassesWithAttribute<DemoSceneDrawable2D, DemoSceneConstructor>()));
+        demoGame.Loader.Push("Pre-load demo assets", () =>
+        {
+            demoGame.TextureResourceStore.Get("Synesthesia.Resources.Textures.BG.jpg").EnqueueUpload();
+            demoGame.AudioBufferResourceStore.Get("Synesthesia.Resources.Audio.ghost.mp3");
+        });
+        demoGame.Loader.Push("Pre-load demo shaders", () => demoGame.ShaderResourceStore.Get("Synesthesia.Resources.Shaders.Two.blur.glsl"));
+        demoGame.Loader.Load(demoContainer = new DemoContainer { Alpha = 0f, RelativeSizeAxes = Axes.Both });
+
+        EngineDebugOverlay.OverlayAnchor = Anchor.TopRight;
+
+        demoGame.OnInitialized.Subscribe(_ =>
+        {
+            demoGame.DrawableScene2D.Children =
+            [
+                new DefaultLoadingScreen(demoGame.Loader)
                 {
                     RelativeSizeAxes = Axes.Both,
                 },
             ];
 
-            game.Loader.AllFinished.Subscribe(_ =>
+            demoGame.Loader.AllFinished.Subscribe(_ =>
             {
-                game.DrawableScene2D.AddChild(demoContainer);
+                demoGame.DrawableScene2D.AddChild(demoContainer);
                 demoContainer.FadeTo(1f, 200, Easing.Linear);
             });
 
             Game.ON_HOT_RELOAD.Subscribe(_ =>
             {
-                game.UpdateThread.Schedule(() =>
+                demoGame.UpdateThread.Schedule(() =>
                 {
-                    game.DrawableScene2D.RemoveChild(demoContainer);
-                    game.DrawableScene2D.AddChild(demoContainer = new DemoContainer { RelativeSizeAxes = Axes.Both });
+                    demoGame.DrawableScene2D.RemoveChild(demoContainer);
+                    demoGame.DrawableScene2D.AddChild(demoContainer = new DemoContainer { RelativeSizeAxes = Axes.Both });
                 });
             });
         });
 
-        game.Run();
+        demoGame.Run();
     }
 
     public class DemoContainer : CompositeDrawable2D

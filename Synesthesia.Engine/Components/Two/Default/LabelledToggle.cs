@@ -7,6 +7,7 @@ using Synesthesia.Engine.Graphics.Two.Text;
 using Synesthesia.Engine.Input.Events;
 using Synesthesia.Engine.Util;
 using Synesthesia.Engine.Util.StateManagement;
+using Synesthesia.Localization;
 
 namespace Synesthesia.Engine.Components.Two.Default;
 
@@ -16,7 +17,7 @@ public class LabelledToggle : DisableableDrawable2D
 
     public readonly State<bool> Checked = new State<bool>(defaultValue: false);
 
-    public string Text
+    public LocalizableString Text
     {
         get => IsLoaded ? text.ResolvedText : field;
         set
