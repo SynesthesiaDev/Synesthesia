@@ -1,15 +1,17 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-    <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
-        <ImplicitUsings>enable</ImplicitUsings>
-        <Nullable>enable</Nullable>
-    </PropertyGroup>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Description>Localization module for the Synesthesia game engine</Description>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
 
-    <ItemGroup>
-      <PackageReference Include="JetBrains.Annotations" Version="2026.2.0" />
-      <PackageReference Include="SynesthesiaDev.Codon.Codec" Version="2026.1230.0" />
-      <PackageReference Include="SynesthesiaDev.Synx" Version="2026.1230.2" />
-    </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="JetBrains.Annotations" Version="2026.2.0"/>
+    <PackageReference Include="SynesthesiaDev.Codon.Codec" Version="2026.1230.0"/>
+    <PackageReference Include="SynesthesiaDev.Synx" Version="2026.1230.2"/>
+  </ItemGroup>
 
 </Project>

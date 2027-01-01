@@ -1,16 +1,17 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-    <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
-        <ImplicitUsings>enable</ImplicitUsings>
-        <Nullable>enable</Nullable>
-    </PropertyGroup>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Description>Common classes, data models and utilities for the Synesthesia game engine</Description>
+  </PropertyGroup>
 
-    <ItemGroup>
-      <PackageReference Include="DotNetty.Buffers" Version="0.7.6" />
-      <PackageReference Include="Faster.Map" Version="9.0.3" />
-      <PackageReference Include="SynesthesiaDev.Codon.BinaryCodec" Version="2026.1230.0" />
-      <PackageReference Include="SynesthesiaUtils" Version="2026.1230.0" />
-    </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="DotNetty.Buffers" Version="0.7.6"/>
+    <PackageReference Include="Faster.Map" Version="9.0.3"/>
+    <PackageReference Include="SynesthesiaDev.Codon.BinaryCodec" Version="2026.1230.0"/>
+    <PackageReference Include="SynesthesiaUtils" Version="2026.1230.0"/>
+  </ItemGroup>
 
 </Project>

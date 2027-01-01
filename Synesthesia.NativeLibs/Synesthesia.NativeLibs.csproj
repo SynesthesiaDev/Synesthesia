@@ -6,6 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>true</IsPackable>
+    <Description>Native bundled-in multiplatform libraries for the Synesthesia game engine</Description>
   </PropertyGroup>
 
   <ItemGroup>
@@ -17,7 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="FreeTypeSharp" Version="3.1.0" />
+    <PackageReference Include="FreeTypeSharp" Version="3.1.0"/>
   </ItemGroup>
 
 </Project>

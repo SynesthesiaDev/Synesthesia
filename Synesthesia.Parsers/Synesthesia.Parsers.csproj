@@ -1,13 +1,15 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-    <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
-        <ImplicitUsings>enable</ImplicitUsings>
-        <Nullable>enable</Nullable>
-    </PropertyGroup>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Description>File parsers for the Synesthesia game engine</Description>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Synesthesia.Common\Synesthesia.Common.csproj" />
+    <ProjectReference Include="..\Synesthesia.Common\Synesthesia.Common.csproj"/>
   </ItemGroup>
 
 </Project>

@@ -8,6 +8,7 @@
     <Nullable>enable</Nullable>
     <IsPackable>true</IsPackable>
     <PackageId>Synesthesia.Engine</PackageId>
+    <Description>2D and 3D game engine made with SDL3 and OpenGL</Description>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
   </PropertyGroup>
@@ -18,11 +19,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="$(CompilerGeneratedFilesOutputPath)/**/*.cs" />
+    <Compile Remove="$(CompilerGeneratedFilesOutputPath)/**/*.cs"/>
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="BepuPhysics" Version="2.4.0" />
+    <PackageReference Include="BepuPhysics" Version="2.4.0"/>
     <PackageReference Include="ErrorProne.NET.CoreAnalyzers" Version="0.9.0-beta.4">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -31,39 +32,39 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Faster.Map" Version="9.0.3" />
-    <PackageReference Include="JetBrains.Annotations" Version="2026.2.0" />
-    <PackageReference Include="ManagedBass" Version="4.0.2" />
-    <PackageReference Include="ManagedBass.Fx" Version="4.0.2" />
-    <PackageReference Include="ManagedBass.Mix" Version="4.0.2" />
-    <PackageReference Include="ManagedBass.Wasapi" Version="4.0.2" />
+    <PackageReference Include="Faster.Map" Version="9.0.3"/>
+    <PackageReference Include="JetBrains.Annotations" Version="2026.2.0"/>
+    <PackageReference Include="ManagedBass" Version="4.0.2"/>
+    <PackageReference Include="ManagedBass.Fx" Version="4.0.2"/>
+    <PackageReference Include="ManagedBass.Mix" Version="4.0.2"/>
+    <PackageReference Include="ManagedBass.Wasapi" Version="4.0.2"/>
     <PackageReference Include="Meziantou.Analyzer" Version="3.0.354">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0-preview.2.26159.112" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0-preview.2.26159.112"/>
     <PackageReference Include="NetFabric.Hyperlinq" Version="3.0.0-beta48"/>
     <PackageReference Include="NetFabric.Hyperlinq.Analyzer" Version="2.3.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="OpenTabletDriver" Version="0.6.8.1" />
-    <PackageReference Include="Pastel" Version="8.0.0" />
-    <PackageReference Include="RectpackSharp" Version="1.2.0" />
+    <PackageReference Include="OpenTabletDriver" Version="0.6.8.1"/>
+    <PackageReference Include="Pastel" Version="8.0.0"/>
+    <PackageReference Include="RectpackSharp" Version="1.2.0"/>
     <PackageReference Include="SDL3-CS" Version="3.5.0-preview.20260213-150035"/>
     <PackageReference Include="SDL3-CS.Native" Version="3.5.0-preview.20260205-174353"/>
-    <PackageReference Include="SharpFont.Dependencies" Version="2.6.0" />
+    <PackageReference Include="SharpFont.Dependencies" Version="2.6.0"/>
     <PackageReference Include="Silk.NET.OpenGL" Version="2.23.0"/>
-    <PackageReference Include="StbImageSharp" Version="2.30.16" />
-    <PackageReference Include="StbImageWriteSharp" Version="1.16.7" />
-    <PackageReference Include="SynesthesiaDev.Codon.Codon" Version="2026.1230.0" />
+    <PackageReference Include="StbImageSharp" Version="2.30.16"/>
+    <PackageReference Include="StbImageWriteSharp" Version="1.16.7"/>
+    <PackageReference Include="SynesthesiaDev.Codon.Codon" Version="2026.1230.0"/>
   </ItemGroup>
 
   <ItemGroup>
-    <AdditionalFiles Include="Shaders/**/*.vert" />
-    <AdditionalFiles Include="Shaders/**/*.frag" />
-    <AdditionalFiles Include="Shaders/**/*.vs" />
-    <AdditionalFiles Include="Shaders/**/*.fs" />
+    <AdditionalFiles Include="Shaders/**/*.vert"/>
+    <AdditionalFiles Include="Shaders/**/*.frag"/>
+    <AdditionalFiles Include="Shaders/**/*.vs"/>
+    <AdditionalFiles Include="Shaders/**/*.fs"/>
   </ItemGroup>
 
   <PropertyGroup>
@@ -71,15 +72,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <UpToDateCheckInput Include="Shaders/**/*" />
+    <UpToDateCheckInput Include="Shaders/**/*"/>
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Synesthesia.Common\Synesthesia.Common.csproj" />
-    <ProjectReference Include="..\Synesthesia.Localization\Synesthesia.Localization.csproj" />
-    <ProjectReference Include="..\Synesthesia.Parsers\Synesthesia.Parsers.csproj" />
-    <ProjectReference Include="..\Synesthesia.Resources\Synesthesia.Resources.csproj" />
-    <ProjectReference Include="..\Synesthesia.NativeLibs\Synesthesia.NativeLibs.csproj" />
+    <ProjectReference Include="..\Synesthesia.Common\Synesthesia.Common.csproj"/>
+    <ProjectReference Include="..\Synesthesia.Localization\Synesthesia.Localization.csproj"/>
+    <ProjectReference Include="..\Synesthesia.Parsers\Synesthesia.Parsers.csproj"/>
+    <ProjectReference Include="..\Synesthesia.Resources\Synesthesia.Resources.csproj"/>
+    <ProjectReference Include="..\Synesthesia.NativeLibs\Synesthesia.NativeLibs.csproj"/>
   </ItemGroup>
 
 </Project>
