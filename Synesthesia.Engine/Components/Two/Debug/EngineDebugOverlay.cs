@@ -16,7 +16,7 @@ namespace Synesthesia.Engine.Components.Two.Debug;
 
 public class EngineDebugOverlay : CompositeDrawable2D
 {
-    private const long toggle_animation_length = 150;
+    private const long toggle_animation_length = 100;
     private const Easing toggle_animation_easing = Easing.Linear;
 
     public static Anchor OverlayAnchor { get; set; } = Anchor.TopLeft;
@@ -33,7 +33,11 @@ public class EngineDebugOverlay : CompositeDrawable2D
         .AddKeyboard(Key.F3, Key.LControl)
         .Build();
 
-    private Dictionary<PlatformActionBinding, EngineDebugElement> engineDebugElements = [];
+    private readonly PlatformActionBinding toggleLogOverlay = new ActionBindingBuilder()
+        .AddKeyboard(Key.F4, Key.LControl)
+        .Build();
+
+    private Dictionary<PlatformActionBinding, Drawable2D> engineDebugElements = [];
 
     protected internal override void OnUpdate(FrameInfo frameInfo)
     {
@@ -45,6 +49,7 @@ public class EngineDebugOverlay : CompositeDrawable2D
     private StatisticsPanel statisticsPanel = null!;
     private AudioLevels audioLevels = null!;
     private DebugPopup debugPopup = null!;
+    private LogOverlay logOverlay = null!;
     private readonly int offset = OverlayAnchor.HasFlagFast(Anchor.Left) ? 10 : -10;
 
     public bool FrameCounterVisible
@@ -86,6 +91,19 @@ public class EngineDebugOverlay : CompositeDrawable2D
         }
     } = false;
 
+    public bool LogOverlayVisible
+    {
+        get => IsLoaded ? logOverlay.Visible : field;
+        set
+        {
+            field = value;
+            if (IsLoaded)
+            {
+                logOverlay.Visible = value;
+            }
+        }
+    } = true;
+
     protected override void OnLoading()
     {
         Visible = true;
@@ -126,11 +144,11 @@ public class EngineDebugOverlay : CompositeDrawable2D
                                 Anchor = Anchor.TopLeft,
                                 Origin = Anchor.TopLeft,
                             }
-
                         ],
                     },
                 ],
             },
+
             debugPopup = new DebugPopup
             {
                 Anchor = Anchor.BottomCentre,
@@ -138,6 +156,14 @@ public class EngineDebugOverlay : CompositeDrawable2D
                 Y = -60,
                 Visible = false,
             },
+            logOverlay = new LogOverlay
+            {
+                AutoSizeAxes = Axes.Both,
+                Anchor = Anchor.BottomLeft,
+                Origin = Anchor.BottomLeft,
+                Position = new Vector2(10, -10),
+                Visible = LogOverlayVisible,
+            }
         ];
 
         base.OnLoading();
@@ -147,11 +173,12 @@ public class EngineDebugOverlay : CompositeDrawable2D
 
     protected override void LoadComplete()
     {
-        engineDebugElements = Maps.Of<PlatformActionBinding, EngineDebugElement>
+        engineDebugElements = Maps.Of<PlatformActionBinding, Drawable2D>
         (
             (toggleFrameCounter, frameCounter),
             (toggleStatisticsPanel, statisticsPanel),
-            (toggleAudioLevels, audioLevels)
+            (toggleAudioLevels, audioLevels),
+            (toggleLogOverlay, logOverlay)
         );
 
         foreach (var (binding, _) in engineDebugElements)
@@ -175,17 +202,14 @@ public class EngineDebugOverlay : CompositeDrawable2D
 
         if (drawable.Visible)
         {
-            drawable.FadeTo(0f, toggle_animation_length, toggle_animation_easing);
-            drawable.ScaleTo(new Vector2(1f, 0f), toggle_animation_length, toggle_animation_easing).ThenHide(drawable);
+            drawable.FadeTo(0f, toggle_animation_length, toggle_animation_easing).ThenHide(drawable);
         }
         else
         {
             drawable.Visible = true;
             drawable.FadeFromTo(0f, 1f, toggle_animation_length, toggle_animation_easing);
-            drawable.ScaleFromTo(new Vector2(1f, 0f), new Vector2(1f), toggle_animation_length, toggle_animation_easing);
         }
 
         return true;
     }
-
 }

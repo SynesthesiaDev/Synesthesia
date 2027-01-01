@@ -1,6 +1,8 @@
 ﻿using System.Globalization;
 using Pastel;
 using SDL3;
+using Synesthesia.Utils.Events;
+using Synesthesia.Utils.Pooling;
 
 namespace Synesthesia.Engine.Logging;
 
@@ -8,10 +10,10 @@ public static class Logger
 {
     public static bool Enabled { get; set; } = true;
 
-    private static LogSeverity error { get; } = new("Error", ConsoleColor.Red, "#960000");
-    private static LogSeverity warning { get; } = new("Warning", ConsoleColor.Yellow, "#a39800");
-    private static LogSeverity debug { get; } = new("Debug");
-    private static LogSeverity verbose { get; } = new("Verbose", ConsoleColor.Gray, "#004c75");
+    private static LogSeverity error { get; } = new("Error", ConsoleColor.Red, "#E69798");
+    private static LogSeverity warning { get; } = new("Warning", ConsoleColor.Yellow, "#E6E697");
+    private static LogSeverity debug { get; } = new("Debug", null, "#B2C9F0");
+    private static LogSeverity verbose { get; } = new("Verbose", ConsoleColor.Gray, "#7E93B9");
 
     public static LogCategory Runtime { get; } = new("Runtime");
     public static LogCategory Platform { get; } = new("Platform");
@@ -28,7 +30,17 @@ public static class Logger
 
     public record LogCategory(string Name);
 
-    public record LogEvent(string Message, LogSeverity Severity, LogCategory Category, bool DisplayTimestamp, Guid Uuid);
+    private static readonly FastObjectPool<LogEvent> event_pool = new FastObjectPool<LogEvent>(() => new LogEvent(string.Empty, verbose, Runtime, true), 2);
+
+    public class LogEvent(string message, LogSeverity severity, LogCategory category, bool displayTimestamp)
+    {
+        public string Message = message;
+        public LogSeverity Severity = severity;
+        public LogCategory Category = category;
+        public bool DisplayTimestamp = displayTimestamp;
+    }
+
+    public static readonly EventDispatcher<LogEvent> ON_LOG = new EventDispatcher<LogEvent>();
 
     private static void log(string message, LogSeverity severity, LogCategory category, bool displayTimestamp)
     {
@@ -47,6 +59,20 @@ public static class Logger
         if (severity.ConsoleColor != null)
         {
             logString = logString.Pastel(severity.ConsoleColor.Value);
+        }
+
+        var logEvent = event_pool.Rent();
+        try
+        {
+            logEvent.Category = category;
+            logEvent.DisplayTimestamp = displayTimestamp;
+            logEvent.Message = message;
+            logEvent.Severity = severity;
+            ON_LOG.Dispatch(logEvent);
+        }
+        finally
+        {
+            event_pool.Return(logEvent);
         }
 
         Console.WriteLine(logString);

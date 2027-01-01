@@ -109,7 +109,7 @@ public class LocalizationDemo : DemoSceneDrawable2D
                             new DefaultButton
                             {
                                 Size = button_size,
-                                Text = "English",
+                                Text = DemoLocalization.DEMO_BUTTON_EN,
                                 OnClick = () =>
                                 {
                                     localizationManager.Current.Value = null;
@@ -118,7 +118,7 @@ public class LocalizationDemo : DemoSceneDrawable2D
                             new DefaultButton
                             {
                                 Size = button_size,
-                                Text = "Czech",
+                                Text = DemoLocalization.DEMO_BUTTON_CZ,
                                 OnClick = () =>
                                 {
                                     localizationManager.Current.Value = localizationManager.Locales["cs"];
@@ -127,7 +127,7 @@ public class LocalizationDemo : DemoSceneDrawable2D
                             new DefaultButton
                             {
                                 Size = button_size,
-                                Text = "Indonesian",
+                                Text = DemoLocalization.DEMO_BUTTON_ID,
                                 OnClick = () =>
                                 {
                                     localizationManager.Current.Value = localizationManager.Locales["id"];
@@ -136,7 +136,7 @@ public class LocalizationDemo : DemoSceneDrawable2D
                             new DefaultButton
                             {
                                 Size = button_size,
-                                Text = "Spanish",
+                                Text = DemoLocalization.DEMO_BUTTON_ES,
                                 OnClick = () =>
                                 {
                                     localizationManager.Current.Value = localizationManager.Locales["es"];

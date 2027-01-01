@@ -66,6 +66,7 @@ public abstract class Drawable2D : Drawable
         {
             if (field == value) return;
             field = value;
+            OnVisibilityChange(value);
 
             Invalidate(Invalidation.Size | Invalidation.Layout | Invalidation.Size);
         }
@@ -337,6 +338,11 @@ public abstract class Drawable2D : Drawable
         {
             Parent?.Invalidate(Invalidation.Size);
         }
+    }
+
+    protected virtual void OnVisibilityChange(bool newVisibility)
+    {
+
     }
 
     protected void UpdateLayout()

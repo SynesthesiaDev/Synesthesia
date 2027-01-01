@@ -68,7 +68,7 @@ public class AudioLevels : EngineDebugElement
 
         var newChildren = new List<Drawable2D>
         {
-            new HeaderComponent("Audio Mixer (Ctrl + F3)"),
+            new HeaderComponent(EngineLocalization.DEBUG_OVERLAY_AUDIO_MIXER_TITLE),
             new NestedContainer("Output", 0, audioManager)
         };
 

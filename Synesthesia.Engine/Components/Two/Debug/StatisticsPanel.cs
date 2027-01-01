@@ -24,6 +24,7 @@ public class StatisticsPanel : EngineDebugElement
     private static GCMemoryInfo gcMemoryInfo => GC.GetGCMemoryInfo();
 
     private Box2D backgroundBox = null!;
+    private DotNetRuntimeListener? listener;
 
     private readonly ImmutableList<Drawable2D> statistics = Lists.Immutable<Drawable2D>
     (
@@ -51,6 +52,9 @@ public class StatisticsPanel : EngineDebugElement
         new EngineStatisticLine(EngineStatistics.Type.ObjectsInflight),
         new EngineStatisticLine(EngineStatistics.Type.ObjectsRented),
         new EngineStatisticLine(EngineStatistics.Type.ObjectsReturned),
+        new EngineStatisticLine(EngineStatistics.Type.ArrayPoolAllocated),
+        new EngineStatisticLine(EngineStatistics.Type.ArrayPoolInFlight),
+        new EngineStatisticLine(EngineStatistics.Type.ArrayPoolRented),
         new Spacer(),
         new EngineStatisticLine(EngineStatistics.Type.Animators),
         new EngineStatisticLine(EngineStatistics.Type.Animations),
@@ -66,6 +70,19 @@ public class StatisticsPanel : EngineDebugElement
         //new EngineStatisticLine(EngineStatistics.Type.ColorCacheSize),
         new EngineStatisticLine(EngineStatistics.Type.DependenciesResolved)
     );
+
+    protected override void OnVisibilityChange(bool newVisibility)
+    {
+        if (newVisibility)
+        {
+            listener = new DotNetRuntimeListener();
+        }
+        else
+        {
+            listener?.Dispose();
+        }
+        base.OnVisibilityChange(newVisibility);
+    }
 
     protected override void OnLoading()
     {

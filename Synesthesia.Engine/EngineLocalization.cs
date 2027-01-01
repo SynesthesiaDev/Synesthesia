@@ -14,5 +14,7 @@ public class EngineLocalization
     public static readonly LocalizableString DEBUG_OVERLAY_FRAME_COUNTER_AUDIO = Loc.Text("Engine.DebugOverlay.FrameCounter.Audio", "Audio:");
     public static readonly LocalizableString DEBUG_OVERLAY_FRAME_COUNTER_INPUT = Loc.Text("Engine.DebugOverlay.FrameCounter.Input", "Input:");
 
-    public static readonly LocalizableString DEBUG_OVERLAY_STATISTICS_PANEL_TITLE = Loc.Text("Engine.DebugOverlay.StatisticsPanel.Title", "Statistics Panel (Ctrl + F1)");
+    public static readonly LocalizableString DEBUG_OVERLAY_STATISTICS_PANEL_TITLE = Loc.Text("Engine.DebugOverlay.StatisticsPanel.Title", "Statistics Panel (Ctrl + F2)");
+
+    public static readonly LocalizableString DEBUG_OVERLAY_AUDIO_MIXER_TITLE = Loc.Text("Engine.DebugOverlay.AudioMixer.Title", "Audio Mixer (Ctrl + F3)");
 }

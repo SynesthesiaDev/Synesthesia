@@ -9,6 +9,7 @@ using Synesthesia.Engine.Graphics.Two.Text;
 using Synesthesia.Engine.Input;
 using Synesthesia.Engine.Input.Events;
 using Synesthesia.Engine.Util.StateManagement;
+using Synesthesia.Localization;
 
 namespace Synesthesia.Engine.Components.Two.Default;
 
@@ -25,7 +26,7 @@ public class DefaultButton : CompositeDrawable2D, ICanBeDisabled
     public Action? OnClick { get; set; }
     public State<bool> Disabled { get; } = new State<bool>(false);
 
-    public string Text
+    public LocalizableString Text
     {
         get;
         set

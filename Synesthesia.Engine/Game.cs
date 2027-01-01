@@ -279,6 +279,7 @@ public class Game
         DependencyContainer.AddSingleton(InputHandler);
         DependencyContainer.AddSingleton(InputThread);
         DependencyContainer.AddSingleton(AudioThread);
+        DependencyContainer.AddSingleton(UpdateThread);
         DependencyContainer.AddSingleton(WindowHost);
         DependencyContainer.AddSingleton(WindowHost.Clipboard);
         DependencyContainer.AddSingleton(LocalizationManager);

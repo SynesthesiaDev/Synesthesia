@@ -5,6 +5,7 @@ using ManagedBass;
 using ManagedBass.Mix;
 using Synesthesia.Engine.Util;
 using Synesthesia.Engine.Util.Statistics;
+using Synesthesia.Utils.Extensions;
 
 namespace Synesthesia.Engine.Audio;
 
@@ -44,6 +45,7 @@ public class AudioBus : BassAudioHandler, IHasAudioHandle, IDisposableState
 
     public void UpdateSoundLifetimes()
     {
+        if (mixers.IsEmpty()) return;
         for (int i = 0; i < mixers.Count; i++)
         {
             var mixer = mixers[i];

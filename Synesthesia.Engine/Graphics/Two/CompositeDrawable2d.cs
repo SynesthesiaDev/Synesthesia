@@ -24,6 +24,8 @@ public class CompositeDrawable2D : Drawable2D
     [SuppressMessage("Design", "MA0016:Prefer using collection abstraction instead of implementation")]
     protected internal List<Drawable2D> InternalChildren = [];
 
+    private Drawable2D[]? childrenSnapshot;
+
     [Injected]
     private GraphicsDevice graphicsDevice = null!;
 
@@ -66,14 +68,21 @@ public class CompositeDrawable2D : Drawable2D
 
     #region Children Management
 
+    private Drawable2D[] getChildrenSnapshot()
+    {
+        var snapshot = Volatile.Read(ref childrenSnapshot);
+        if (snapshot != null) return snapshot;
+
+        lock (ChildrenLock)
+            return childrenSnapshot ??= [.. InternalChildren];
+    }
+
+    private void childrenChanged() => Volatile.Write(ref childrenSnapshot, null);
+
     protected internal void InvalidateChildren(Invalidation flags)
     {
-        using var snapshot = Snapshot.Rent(InternalChildren);
-
-        foreach (ref Drawable2D internalChild in snapshot.Span)
-        {
-            internalChild.Invalidate(flags);
-        }
+        foreach (var child in getChildrenSnapshot())
+            child.Invalidate(flags);
     }
 
     public IEnumerable<Drawable2D> Children
@@ -92,11 +101,13 @@ public class CompositeDrawable2D : Drawable2D
                     }
 
                     InternalChildren.Clear();
+                    childrenChanged();
                 }
 
-                InternalChildren = value.ToList();
+                childrenChanged();
                 foreach (var child in value)
                 {
+                    InternalChildren.Add(child);
                     child.Parent = this;
                     if (IsLoaded)
                     {
@@ -114,6 +125,7 @@ public class CompositeDrawable2D : Drawable2D
         lock (ChildrenLock)
         {
             InternalChildren.Add(child);
+            childrenChanged();
             child.Parent = this;
             child.Load();
             Invalidate(Invalidation.All);
@@ -125,6 +137,7 @@ public class CompositeDrawable2D : Drawable2D
         lock (ChildrenLock)
         {
             InternalChildren.Remove(child);
+            childrenChanged();
             child.Dispose();
         }
 
@@ -135,17 +148,17 @@ public class CompositeDrawable2D : Drawable2D
     {
         lock (ChildrenLock)
         {
-            foreach (var child in Children.ToList())
+            foreach (ref Drawable2D child in CollectionsMarshal.AsSpan([.. Children]))
             {
-                if(child == except) continue;
+                if (child == except) continue;
                 InternalChildren.Remove(child);
+                childrenChanged();
                 child.Dispose();
             }
         }
 
         Invalidate(Invalidation.All);
     }
-
 
     #endregion
 
@@ -171,32 +184,14 @@ public class CompositeDrawable2D : Drawable2D
     {
         if (!Visible) return;
 
-        Snapshot<Drawable2D> snapshot;
-        lock (ChildrenLock)
-        {
-            snapshot = Snapshot.Rent(InternalChildren);
-        }
-
-        using (snapshot)
-        {
-            foreach (ref Drawable2D child in snapshot.Span)
-            {
-                child.OnUpdate(frameInfo);
-            }
-        }
+        foreach (var child in getChildrenSnapshot())
+            child.OnUpdate(frameInfo);
 
         base.OnUpdate(frameInfo);
     }
 
     protected override void OnDraw2d()
     {
-        Snapshot<Drawable2D> snapshot;
-
-        lock (ChildrenLock)
-        {
-            snapshot = Snapshot.Rent(InternalChildren);
-        }
-
         if (Masking)
         {
             graphicsDevice.FlushAllVertexBuffers();
@@ -210,13 +205,8 @@ public class CompositeDrawable2D : Drawable2D
             graphicsDevice.EndStencilMask();
         }
 
-        using (snapshot)
-        {
-            foreach (ref Drawable2D child in snapshot.Span)
-            {
-                child.OnDraw();
-            }
-        }
+        foreach (var child in getChildrenSnapshot())
+            child.OnDraw();
 
         if (Masking)
         {
@@ -491,6 +481,7 @@ public class CompositeDrawable2D : Drawable2D
             }
 
             InternalChildren.Clear();
+            childrenChanged();
         }
 
         base.Dispose(isDisposing);

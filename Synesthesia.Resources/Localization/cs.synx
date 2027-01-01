@@ -9,6 +9,13 @@
         Few = "Mám <count> jablka"
         Many = "Mám <count> jablek"
     }
+    Buttons = {
+        En = "Anglicky"
+        Cs = "Česky"
+        Id = "Indonésky"
+        Es = "Španělsky"
+    }
+    //Button
 }
 
 Engine = {
@@ -22,6 +29,10 @@ Engine = {
         }
         StatisticsPanel = {
             Title = "Statistiky (Ctrl + F2)"
+        }
+        
+        AudioMixer = {
+            Title = "Mixér Audia (Ctrl + F3)"
         }
     }
 }
