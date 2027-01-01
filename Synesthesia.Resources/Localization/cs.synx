@@ -1,0 +1,27 @@
+﻿Demo = {
+    Title = "Demo Překládání"
+    Description = "I tenhle text je překladatelný.. jen se podívej!"
+    Things = {
+        Base = "Mám <count> jablek"
+        Zero = "Mám <count> jablek"
+        One = "Mám <count> jablko"
+        Two = "Mám <count> jablka"
+        Few = "Mám <count> jablka"
+        Many = "Mám <count> jablek"
+    }
+}
+
+Engine = {
+    DebugOverlay = {
+        FrameCounter = {
+            Title = "Počet Snímků (Ctrl + F1)"
+            Draw = "Vykresl:"
+            Update = "Aktual:"
+            Input = "Vstup:"
+            Audio = "Zvuk:"
+        }
+        StatisticsPanel = {
+            Title = "Statistiky (Ctrl + F2)"
+        }
+    }
+}

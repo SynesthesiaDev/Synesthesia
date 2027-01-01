@@ -93,7 +93,7 @@ public class DebugAudioMeter : CompositeDrawable2D
             {
                 if (Source?.Peak.Peak == null)
                 {
-                    if (!string.Equals(Text, "-Inf", StringComparison.Ordinal)) Text = "-Inf";
+                    if (!string.Equals(ResolvedText, "-Inf", StringComparison.Ordinal)) Text = "-Inf";
                     return;
                 }
 

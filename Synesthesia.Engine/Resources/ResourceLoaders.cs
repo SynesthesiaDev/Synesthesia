@@ -13,8 +13,10 @@ using Synesthesia.Engine.Graphics;
 using Synesthesia.Engine.Graphics.Textures;
 using Synesthesia.Engine.Graphics.Three;
 using Synesthesia.Engine.Logging;
+using Synesthesia.Localization;
 using Synesthesia.Parsers.Model;
 using Synesthesia.Utils.Extensions;
+using SynesthesiaDev.Synx;
 using Shader = Synesthesia.Engine.Graphics.Shader;
 using StreamExtensions = Synesthesia.Common.Utils.StreamExtensions;
 using StringUtil = Synesthesia.Engine.Util.StringUtil;
@@ -113,6 +115,14 @@ public static class ResourceLoaders
         {
             Bass.StreamFree(probe);
         }
+    }
+
+    public static Locale LoadLocale(Stream stream, string name)
+    {
+        var array = StreamExtensions.ToByteArray(stream);
+        var text = Encoding.UTF8.GetString(array);
+
+        return LocalizationParser.Parse(name, text.ToSynxObject());
     }
 
     public static Font LoadFont(Stream stream, string name)

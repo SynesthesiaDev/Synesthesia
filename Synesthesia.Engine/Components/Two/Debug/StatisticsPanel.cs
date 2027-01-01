@@ -27,7 +27,7 @@ public class StatisticsPanel : EngineDebugElement
 
     private readonly ImmutableList<Drawable2D> statistics = Lists.Immutable<Drawable2D>
     (
-        new HeaderComponent("Statistics Panel (Ctrl + F2)"),
+        new HeaderComponent(EngineLocalization.DEBUG_OVERLAY_STATISTICS_PANEL_TITLE),
         new EngineStatisticLine(EngineStatistics.Type.Drawables),
         new DrawStatisticLine(DrawStatistics.Type.Invalidations),
         new Spacer(),

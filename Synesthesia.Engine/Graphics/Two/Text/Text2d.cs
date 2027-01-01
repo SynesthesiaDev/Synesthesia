@@ -9,6 +9,8 @@ using Synesthesia.Engine.Graphics.Layout;
 using Synesthesia.Engine.Graphics.Textures;
 using Synesthesia.Engine.Platform.Render;
 using Synesthesia.Engine.Resources;
+using Synesthesia.Engine.Util;
+using Synesthesia.Localization;
 using Synesthesia.Utils.Extensions;
 
 namespace Synesthesia.Engine.Graphics.Two.Text;
@@ -24,22 +26,40 @@ public class Text2D : Drawable2D
     [Injected]
     private IResourceStore<Font> fontResourceStore = null!;
 
+    [Injected]
+    private LocalizationManager localizationManager = null!;
+
     private Font defaultFont = null!;
 
     public float FontSize { get; set; } = 16f;
 
     private uint packedColor;
 
-    public string Text
+    public long? Count
     {
         get;
         set
         {
-            if (string.Equals(field, value, StringComparison.Ordinal)) return;
             field = value;
+            if (IsLoaded) updateLocale(Text);
+        }
+    } = null;
+
+    public LocalizableString Text
+    {
+        get;
+        set
+        {
+            if (field == value) return;
+            field = value;
+            updateLocale(value);
             Invalidate(Invalidation.Size);
         }
     } = "";
+
+    public string ResolvedText { get; private set; } = "";
+
+    private IDisposable localeChangeCallback = null!;
 
     public FontWeight Weight { get; set; } = FontWeight.Normal;
 
@@ -56,10 +76,18 @@ public class Text2D : Drawable2D
         }
     } = Color.White;
 
+    private void updateLocale(LocalizableString text)
+    {
+        if (!IsLoaded) return;
+        ResolvedText = localizationManager.GetString(text, Count);
+        Invalidate(Invalidation.Size);
+    }
+
     protected override void OnLoading()
     {
         defaultFont = fontResourceStore.Get(default_font_atlas);
         Font = defaultFont;
+
         base.OnLoading();
     }
 
@@ -69,7 +97,7 @@ public class Text2D : Drawable2D
 
         if (dirty.HasFlagFast(Invalidation.Size))
         {
-            Size = Font.MeasureText(Text, FontSize);
+            Size = Font.MeasureText(ResolvedText, FontSize);
         }
 
         if (dirty.HasFlagFast(Invalidation.DrawNode))
@@ -78,15 +106,25 @@ public class Text2D : Drawable2D
         }
     }
 
+    protected override void LoadComplete()
+    {
+        localeChangeCallback = localizationManager.Current.OnChange(_ =>
+        {
+            updateLocale(Text);
+        }, true);
+
+        base.LoadComplete();
+    }
+
     protected override void OnDraw2d()
     {
-        if (!Font.Atlas.TextureAtlas.IsUploaded || string.IsNullOrWhiteSpace(Text)) return;
+        if (!Font.Atlas.TextureAtlas.IsUploaded || string.IsNullOrWhiteSpace(ResolvedText)) return;
 
         float scale = FontSize / FontAtlas.RENDER_SIZE;
         var cursorX = spread * scale;
         var baselineY = (Font.Atlas.Ascent + spread) * scale;
 
-        foreach (var character in Text)
+        foreach (var character in ResolvedText)
         {
             if (!Font.Atlas.Glyphs.TryGetValue(character, out var glyph))
             {
@@ -126,12 +164,16 @@ public class Text2D : Drawable2D
         }
     }
 
-
     public Animation<Color> FadeColorTo(Color newColor, long duration, Easing easing)
     {
         return TransformTo(nameof(Color), Color, newColor, duration, easing, Transforms.COLOR, color => Color = color);
     }
 
+    protected override void Dispose(bool isDisposing)
+    {
+        localeChangeCallback.Dispose();
+        base.Dispose(isDisposing);
+    }
 
     private float getWeightRadius()
     {

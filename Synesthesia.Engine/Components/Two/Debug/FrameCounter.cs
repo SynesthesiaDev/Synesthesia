@@ -49,7 +49,7 @@ public class FrameCounter : EngineDebugElement
                         Origin = Anchor.Centre,
                         Children =
                         [
-                            new HeaderComponent("Frame Counter (Ctrl + F1)"),
+                            new HeaderComponent(EngineLocalization.DEBUG_OVERLAY_FRAME_COUNTER_TITLE),
                             new PerformanceMonitorElement(game.RenderThread),
                             new PerformanceMonitorElement(game.UpdateThread),
                             new PerformanceMonitorElement(game.InputThread),
@@ -94,6 +94,15 @@ public class FrameCounter : EngineDebugElement
 
         protected override void OnLoading()
         {
+            var name = thread.Type switch
+            {
+                ThreadType.Draw => EngineLocalization.DEBUG_OVERLAY_FRAME_COUNTER_DRAW,
+                ThreadType.Update => EngineLocalization.DEBUG_OVERLAY_FRAME_COUNTER_UPDATE,
+                ThreadType.Input => EngineLocalization.DEBUG_OVERLAY_FRAME_COUNTER_INPUT,
+                ThreadType.Audio => EngineLocalization.DEBUG_OVERLAY_FRAME_COUNTER_AUDIO,
+                _ => throw new ArgumentOutOfRangeException(nameof(thread))
+            };
+
             Size = new Vector2(270, 16);
 
             Children =
@@ -105,7 +114,7 @@ public class FrameCounter : EngineDebugElement
                     [
                         new Text2D
                         {
-                            Text = $"{thread.Type}:",
+                            Text = name,
                             Anchor = Anchor.CentreLeft,
                             Origin = Anchor.CentreLeft,
                             Color = EngineBranding.TEXT1,

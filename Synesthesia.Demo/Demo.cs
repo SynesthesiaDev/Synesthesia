@@ -35,7 +35,11 @@ internal static class Demo
     [STAThread]
     private static void Main(string[] _)
     {
-        var game = new GameBuilder().Build();
+        var game = new GameBuilder()
+            .AddLocale("cs", "Synesthesia.Resources.Localization.cs.synx")
+            .AddLocale("es", "Synesthesia.Resources.Localization.es.synx")
+            .AddLocale("id", "Synesthesia.Resources.Localization.id.synx")
+            .Build();
 
         game.Loader.Push("Load Config", () => CONFIG.Load());
         game.Loader.Push("Find Demos", () => demos.AddRange(Reflection.FindClassesWithAttribute<DemoSceneDrawable2D, DemoSceneConstructor>()));

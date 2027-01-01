@@ -14,7 +14,9 @@ using Synesthesia.Engine.Platform.Host;
 using Synesthesia.Engine.Resources;
 using Synesthesia.Engine.Resources.Stores;
 using Synesthesia.Engine.Threading.Threads;
+using Synesthesia.Engine.Util;
 using Synesthesia.Engine.Util.Future;
+using Synesthesia.Localization;
 using Synesthesia.Resources;
 using Synesthesia.Utils;
 using Synesthesia.Utils.Events;
@@ -27,6 +29,7 @@ public class Game
 
     public InputHandler InputHandler { get; }
     public AudioManager AudioManager { get; }
+    public LocalizationManager LocalizationManager { get; } = new LocalizationManager();
 
     public InputThread InputThread { get; }
     public UpdateThread UpdateThread { get; }
@@ -91,6 +94,12 @@ public class Game
 
     public readonly IResourceStore<TextureAtlas> TextureAtlasResourceStore;
 
+    public readonly IResourceStore<Mesh> MeshResourceStore;
+    public readonly IResourceStore<AudioBuffer> AudioBufferResourceStore;
+    public readonly IResourceStore<Locale> LocaleResourceStore;
+
+    public bool IsDebug { get; private set; }
+
     private readonly InternalGameContainer2D internalGameContainer2D = new InternalGameContainer2D();
 
     /// <summary>
@@ -114,10 +123,15 @@ public class Game
     /// Primary game class
     /// </summary>
     /// <param name="gameWindowHost">Window Host that the game uses to create window and handle os events</param>
+    /// <param name="meshResourceStoreInitializer"></param>
     /// <param name="textureAtlasResourceStoreInitializer"></param>
     /// <param name="fontResourceStoreInitializer"></param>
     /// <param name="textureResourceStoreInitializer"></param>
+    /// <param name="localeBufferResourceStoreInitializer"></param>
+    /// <param name="localePaths"></param>
     /// <param name="windowName"></param>
+    /// <param name="shaderResourceStoreInitializer"></param>
+    /// <param name="audioBufferResourceStoreInitializer"></param>
     public Game(
         IWindowHost gameWindowHost,
         Action<FallbackStoreBuilder<Texture>>? textureResourceStoreInitializer,
@@ -125,6 +139,9 @@ public class Game
         Action<FallbackStoreBuilder<TextureAtlas>>? textureAtlasResourceStoreInitializer,
         Action<FallbackStoreBuilder<Font>>? fontResourceStoreInitializer,
         Action<FallbackStoreBuilder<Shader>>? shaderResourceStoreInitializer,
+        Action<FallbackStoreBuilder<AudioBuffer>>? audioBufferResourceStoreInitializer,
+        Action<FallbackStoreBuilder<Locale>>? localeBufferResourceStoreInitializer,
+        Dictionary<string, string> localePaths,
         string windowName
     )
     {
@@ -227,10 +244,24 @@ public class Game
             {
                 fallback.AddFileSystemStore("Assets/Audio/");
                 fallback.AddAssemblyStream(AssemblyInfo.ResourceAssembly);
-                //shaderResourceStoreInitializer?.Invoke(fallback);
+                audioBufferResourceStoreInitializer?.Invoke(fallback);
             })
             .MakeCached()
             .MakeDeferred()
+            .Build();
+
+        LocaleResourceStore = new ResourceStoreBuilder<Locale>()
+            .AddLoaders(new Dictionary<string, Func<Stream, string, Locale>>(StringComparer.Ordinal)
+            {
+                { "synx", ResourceLoaders.LoadLocale },
+            })
+            .AddFallback(fallback =>
+            {
+                fallback.AddFileSystemStore("Assets/Localization/");
+                fallback.AddAssemblyStream(AssemblyInfo.ResourceAssembly);
+                localeBufferResourceStoreInitializer?.Invoke(fallback);
+            })
+            .MakeCached()
             .Build();
 
         WindowHost = gameWindowHost;
@@ -250,13 +281,13 @@ public class Game
         DependencyContainer.AddSingleton(AudioThread);
         DependencyContainer.AddSingleton(WindowHost);
         DependencyContainer.AddSingleton(WindowHost.Clipboard);
+        DependencyContainer.AddSingleton(LocalizationManager);
 
         AudioManager = new AudioManager();
         DependencyContainer.AddSingleton(AudioManager);
 
         AudioManager.Schedule(() =>
         {
-
             MasterAudioBus = AudioManager.CreateBus("Master");
             MasterAudioMixer = MasterAudioBus.CreateMixer("master");
 
@@ -266,14 +297,14 @@ public class Game
 
         WindowHost.Title = windowName;
 
+        LocalizationManager.AddLocale("cs", LocaleResourceStore.Get("Synesthesia.Resources.Localization.cs.synx"));
+        foreach (var (name, locale) in localePaths)
+        {
+            LocalizationManager.AddLocale(name, LocaleResourceStore.Get(locale));
+        }
+
         //Note: RenderThread is registered as a dependency after initialization of IWindowHost
     }
-
-    public readonly IResourceStore<Mesh> MeshResourceStore;
-
-    public bool IsDebug { get; private set; } = false;
-
-    public readonly IResourceStore<AudioBuffer> AudioBufferResourceStore;
 
     public void Run()
     {

@@ -18,7 +18,7 @@ public class LabelledToggle : DisableableDrawable2D
 
     public string Text
     {
-        get => IsLoaded ? text.Text : field;
+        get => IsLoaded ? text.ResolvedText : field;
         set
         {
             field = value;

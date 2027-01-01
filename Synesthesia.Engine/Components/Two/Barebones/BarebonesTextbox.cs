@@ -296,7 +296,7 @@ public class BarebonesTextbox : CompositeDrawable2D, IAcceptsFocus
 
         float fontSize = Text2D.FontSize;
         var font = Text2D.Font;
-        var text = Text2D.Text;
+        var text = Text2D.ResolvedText;
 
         float caretX = measurePartialText(font, text, caretPosition, fontSize);
         var newCaretPos = CaretDrawable.Position with { X = caretX };

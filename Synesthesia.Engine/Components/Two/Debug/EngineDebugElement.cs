@@ -5,12 +5,13 @@ using System.Numerics;
 using Synesthesia.Engine.Graphics.Two;
 using Synesthesia.Engine.Graphics.Two.Text;
 using Synesthesia.Engine.Util;
+using Synesthesia.Localization;
 
 namespace Synesthesia.Engine.Components.Two.Debug;
 
 public abstract class EngineDebugElement : CompositeDrawable2D
 {
-    protected class HeaderComponent(string name) : CompositeDrawable2D
+    protected class HeaderComponent(LocalizableString name) : CompositeDrawable2D
     {
         protected override void OnLoading()
         {

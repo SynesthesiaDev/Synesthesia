@@ -1,0 +1,12 @@
+﻿Demo = {
+    Title = "El callenizador"
+    Description = "Para que las rochas entiendan tu juego viste, mira!"
+    Things = {
+        Base = "Tengo <count> manzanas"
+        Zero = "Tengo 0 manzanas"
+        One = "Tengo <count> manzana"
+        Two = "Tengo <count> manzanas"
+        Few = "Tengo <count> manzanas"
+        Many = "Tengo <count> manzanas"
+    }
+}

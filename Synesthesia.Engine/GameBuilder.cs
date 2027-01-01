@@ -2,12 +2,14 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using System.Reflection;
+using Synesthesia.Engine.Audio;
 using Synesthesia.Engine.Graphics;
 using Synesthesia.Engine.Graphics.Textures;
 using Synesthesia.Engine.Graphics.Three;
 using Synesthesia.Engine.Logging;
 using Synesthesia.Engine.Platform.Host;
 using Synesthesia.Engine.Resources.Stores;
+using Synesthesia.Localization;
 using Synesthesia.Parsers.Model;
 
 namespace Synesthesia.Engine;
@@ -19,7 +21,10 @@ public class GameBuilder
     private Action<FallbackStoreBuilder<TextureAtlas>>? textureAtlasResourceStoreInitializer;
     private Action<FallbackStoreBuilder<Font>>? fontResourceStoreInitializer;
     private Action<FallbackStoreBuilder<Mesh>>? meshResourceStoreInitializer;
+    private Action<FallbackStoreBuilder<AudioBuffer>>? audioResourceStoreInitializer;
     private Action<FallbackStoreBuilder<Shader>>? shaderResourceStoreInitializer;
+    private Action<FallbackStoreBuilder<Locale>>? localeResourceStoreInitializer;
+    private Dictionary<string, string> localePaths = [];
     private IWindowHost windowHost = new SDL3WindowHost();
 
     public GameBuilder AddTextureSources(Action<FallbackStoreBuilder<Texture>> action)
@@ -43,6 +48,24 @@ public class GameBuilder
     public GameBuilder AddTextureAtlasSources(Action<FallbackStoreBuilder<TextureAtlas>> action)
     {
         textureAtlasResourceStoreInitializer = action;
+        return this;
+    }
+
+    public GameBuilder AddAudioBufferSources(Action<FallbackStoreBuilder<AudioBuffer>> action)
+    {
+        audioResourceStoreInitializer = action;
+        return this;
+    }
+
+    public GameBuilder AddLocaleSources(Action<FallbackStoreBuilder<Locale>> action)
+    {
+        localeResourceStoreInitializer = action;
+        return this;
+    }
+
+    public GameBuilder AddLocale(string name, string resourcePath)
+    {
+        localePaths[name] = resourcePath;
         return this;
     }
 
@@ -75,6 +98,9 @@ public class GameBuilder
             textureAtlasResourceStoreInitializer,
             fontResourceStoreInitializer,
             shaderResourceStoreInitializer,
+            audioResourceStoreInitializer,
+            localeResourceStoreInitializer,
+            localePaths,
             windowName
         );
     }

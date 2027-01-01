@@ -1,0 +1,12 @@
+﻿Demo = {
+    Title = "Demo Terjemahkan"
+    Description = "Bahkan teks ini juga bisa diterjemahkan..lihat bawah!"
+    Things = {
+        Base = "Saya punya <count> apel"
+        Zero = "Saya punya 0 apel"
+        One = "Saya punya <count> apel"
+        Two = "Saya punya <count> apel"
+        Few = "Saya punya <count> apel"
+        Many = "Saya punya <count> apel"
+    }
+}
